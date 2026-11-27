@@ -27,7 +27,7 @@ record Schiffsplatzierung(int start, Spiel.Ausrichtung ausrichtung, int laenge)
      * Prüft den erforderlichen Abstand zu einer anderen Platzierung. Parallel ausgerichtete Schiffe dürfen in
      * unmittelbar benachbarten Reihen oder Spalten liegen.
      */
-    boolean istVertraeglichMit(Schiffsplatzierung andere)
+    boolean istVertraeglichMitAnderemSchiff(Schiffsplatzierung andere)
     {
         int ende = feld(laenge - 1);
         int anderesEnde = andere.feld(andere.laenge - 1);

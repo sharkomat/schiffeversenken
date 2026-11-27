@@ -40,10 +40,10 @@ public final class Spielserver
     /**
      * Registriert die Spiel-API mit einer vorgegebenen monotonen Zeitquelle.
      */
-    static HttpServer erstelleServer(int port, LongSupplier nanoTime) throws IOException
+    static HttpServer erstelleServer(int port, LongSupplier nanoZeit) throws IOException
     {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
-        server.createContext("/api/", new SpielApiHandler(nanoTime));
+        server.createContext("/api/", new SpielApiHandler(nanoZeit));
         server.createContext("/", new WebRessourcenHandler());
         return server;
     }

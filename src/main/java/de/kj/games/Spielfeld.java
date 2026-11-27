@@ -33,7 +33,7 @@ final class Spielfeld
      * Probiert gültige Positionen für die noch fehlenden Schiffe in zufälliger Reihenfolge. Nimmt
      * Platzierungen zurück, wenn sich die Flotte damit nicht vervollständigen lässt.
      */
-    private boolean ergaenzeZufaellig(int schiffsindex)
+    private boolean versucheFlotteZufaelligZuVervollstaendigen(int schiffsindex)
     {
         while (schiffsindex < platzierteSchiffe.length && platzierteSchiffe[schiffsindex] != null) schiffsindex++;
         if (schiffsindex == platzierteSchiffe.length) return true;
@@ -51,7 +51,7 @@ final class Spielfeld
         for (Schiffsplatzierung platzierung : moeglichePlatzierungen)
         {
             platziereSchiff(schiffsindex, platzierung.start(), platzierung.ausrichtung());
-            if (ergaenzeZufaellig(schiffsindex + 1)) return true;
+            if (versucheFlotteZufaelligZuVervollstaendigen(schiffsindex + 1)) return true;
             entferneSchiff(schiffsindex);
         }
         return false;
@@ -61,27 +61,27 @@ final class Spielfeld
      * Prüft die Platzierung und trägt das Schiff sowohl in der Flottenliste als auch auf allen belegten
      * Feldern ein.
      */
-    boolean platziereSchiff(int index, int start, Ausrichtung ausrichtung)
+    boolean platziereSchiff(int schiffsindex, int start, Ausrichtung ausrichtung)
     {
-        if (index < 0 || index >= platzierteSchiffe.length || platzierteSchiffe[index] != null) return false;
-        Schiff typ = flotte.get(index);
+        if (schiffsindex < 0 || schiffsindex >= platzierteSchiffe.length || platzierteSchiffe[schiffsindex] != null) return false;
+        Schiff typ = flotte.get(schiffsindex);
         Schiffsplatzierung platzierung = new Schiffsplatzierung(start, ausrichtung, typ.laenge());
         if (!istPlatzierungZulaessig(platzierung)) return false;
         PlatziertesSchiff schiff = new PlatziertesSchiff(typ, platzierung);
         for (int i = 0; i < typ.laenge(); i++) schiffe[platzierung.feld(i)] = schiff;
-        platzierteSchiffe[index] = schiff;
+        platzierteSchiffe[schiffsindex] = schiff;
         return true;
     }
 
-    boolean entferneSchiff(int index)
+    boolean entferneSchiff(int schiffsindex)
     {
-        if (index < 0 || index >= platzierteSchiffe.length || platzierteSchiffe[index] == null) return false;
-        PlatziertesSchiff schiff = platzierteSchiffe[index];
+        if (schiffsindex < 0 || schiffsindex >= platzierteSchiffe.length || platzierteSchiffe[schiffsindex] == null) return false;
+        PlatziertesSchiff schiff = platzierteSchiffe[schiffsindex];
         for (int versatz = 0; versatz < schiff.platzierung.laenge(); versatz++)
         {
             schiffe[schiff.platzierung.feld(versatz)] = null;
         }
-        platzierteSchiffe[index] = null;
+        platzierteSchiffe[schiffsindex] = null;
         return true;
     }
 
@@ -107,10 +107,10 @@ final class Spielfeld
      */
     List<Aufstellungsoption> schiffeFuerAufstellung()
     {
-        return IntStream.range(0, flotte.size()).mapToObj(index ->
+        return IntStream.range(0, flotte.size()).mapToObj(schiffsindex ->
         {
-            Schiff typ = flotte.get(index);
-            boolean istPlatziert = platzierteSchiffe[index] != null;
+            Schiff typ = flotte.get(schiffsindex);
+            boolean istPlatziert = platzierteSchiffe[schiffsindex] != null;
             return new Aufstellungsoption(typ, istPlatziert,
                     istPlatziert ? "" : gueltigeStartfelder(Ausrichtung.HORIZONTAL, typ.laenge()),
                     istPlatziert ? "" : gueltigeStartfelder(Ausrichtung.VERTICAL, typ.laenge()));
@@ -134,7 +134,7 @@ final class Spielfeld
     private boolean istPlatzierungZulaessig(Schiffsplatzierung platzierung)
     {
         return platzierung.passtAufSpielfeld() && Arrays.stream(platzierteSchiffe)
-                .allMatch(schiff -> schiff == null || platzierung.istVertraeglichMit(schiff.platzierung));
+                .allMatch(schiff -> schiff == null || platzierung.istVertraeglichMitAnderemSchiff(schiff.platzierung));
     }
 
     /**
@@ -155,29 +155,54 @@ final class Spielfeld
     }
 
     /**
-     * Kodiert Treffer, sichtbare Wasserschüsse und aufgedeckte Schiffsfelder für den Browser. Alle anderen
-     * Felder erscheinen als unbekannt.
+     * Ermittelt die sichtbaren Zustände aller Felder. Nicht sichtbare Schiffe und Wasserschüsse erscheinen
+     * als unbekannt.
      */
-    String sichtbareFelder(boolean schiffeAufdecken, IntPredicate wasserAnzeigen)
+    List<Feldzustand> sichtbareFelder(boolean schiffeAufdecken, IntPredicate wasserAnzeigen)
     {
-        StringBuilder cells = new StringBuilder(FELDER);
+        List<Feldzustand> felder = new ArrayList<>(FELDER);
         for (int i = 0; i < FELDER; i++)
         {
             if (beschossen[i])
             {
-                cells.append(schiffe[i] != null ? 'h' : wasserAnzeigen.test(i) ? 'm' : '.');
+                felder.add(schiffe[i] != null ? Feldzustand.TREFFER : wasserAnzeigen.test(i) ? Feldzustand.WASSER : Feldzustand.UNBEKANNT);
             }
             else
             {
-                cells.append(schiffeAufdecken && schiffe[i] != null ? 's' : '.');
+                felder.add(schiffeAufdecken && schiffe[i] != null ? Feldzustand.SCHIFF : Feldzustand.UNBEKANNT);
             }
         }
-        return cells.toString();
+        return felder;
     }
 
-    boolean ergaenzeZufaellig()
+    /**
+     * Beschreibt den sichtbaren Zustand eines Spielfelds aus Sicht eines Spielers.
+     * AI generated
+     */
+    enum Feldzustand
     {
-        return ergaenzeZufaellig(0);
+        UNBEKANNT('.'), SCHIFF('s'), TREFFER('t'), WASSER('w');
+
+        private final char zeichen;
+
+        Feldzustand(char zeichen)
+        {
+            this.zeichen = zeichen;
+        }
+
+        public char getChar()
+        {
+            return zeichen;
+        }
+    }
+
+    /**
+     * Ergänzt fehlende Schiffe in zufälliger Reihenfolge. Gibt nur dann true zurück, wenn die Flotte
+     * vollständig aufgestellt ist; andernfalls bleiben die zuvor vorhandenen Platzierungen erhalten.
+     */
+    boolean versucheFlotteZufaelligZuVervollstaendigen()
+    {
+        return versucheFlotteZufaelligZuVervollstaendigen(0);
     }
 
     boolean istWasser(int feld)

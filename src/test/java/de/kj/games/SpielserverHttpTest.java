@@ -220,10 +220,10 @@ class SpielserverHttpTest
 
         assertEquals(200, antwort.statusCode());
         assertEquals("audio/wav", antwort.headers().firstValue("Content-Type").orElseThrow());
-        try (var sound = getClass().getResourceAsStream("/web/sounds/water.wav"))
+        try (var wasserschussTon = getClass().getResourceAsStream("/web/sounds/water.wav"))
         {
-            assertNotNull(sound, "Die WAV-Datei muss im Anwendungspaket liegen.");
-            assertArrayEquals(sound.readAllBytes(), antwort.body());
+            assertNotNull(wasserschussTon, "Die WAV-Datei muss im Anwendungspaket liegen.");
+            assertArrayEquals(wasserschussTon.readAllBytes(), antwort.body());
         }
     }
 

@@ -51,8 +51,11 @@ final class ComputerZielsuche
      */
     void schussergebnisMerken(int feld, boolean istTreffer, Schiffsplatzierung platzierungVersenktesSchiff, RandomGenerator zufallsgenerator)
     {
-        wasserschussHistorie.fuegeHinzu(feld, !istTreffer, zufallsgenerator);
-        if (!istTreffer) return;
+        if (!istTreffer)
+        {
+            wasserschussHistorie.fuegeHinzu(feld, zufallsgenerator);
+            return;
+        }
         treffer.set(feld);
         if (platzierungVersenktesSchiff == null)
         {
@@ -184,7 +187,7 @@ final class ComputerZielsuche
         {
             Schiffsplatzierung platzierung = position.platzierung();
             if (verbleibendeSchiffe[platzierung.laenge()] == 0 || wasserschussHistorie.enthaeltWasserschuss(position.felder())
-                    || !istPlatzierungGueltig(platzierung, versenkteSchiffe)) continue;
+                    || !                                     istPlatzierungGueltig(platzierung, versenkteSchiffe)) continue;
 
             if (nochOffeneTreffer.isEmpty())
             {
@@ -241,7 +244,7 @@ final class ComputerZielsuche
 
     private static boolean istPlatzierungGueltig(Schiffsplatzierung platzierung, List<Schiffsplatzierung> andereSchiffe)
     {
-        return andereSchiffe.stream().allMatch(platzierung::istVertraeglichMit);
+        return andereSchiffe.stream().allMatch(platzierung::istVertraeglichMitAnderemSchiff);
     }
 
     private static BitSet ohne(BitSet felder, BitSet ausgeschlosseneFelder)

@@ -36,10 +36,10 @@ class SpielTest
         spiel = new Spiel(Schwierigkeitsgrad.MITTEL, "Gastgeber", "Gast", 0);
         for (Spiel.Spielseite spielseite : Spiel.Spielseite.values())
         {
-            for (int index = 0; index < FLOTTE.size(); index++)
+            for (int schiffsindex = 0; schiffsindex < FLOTTE.size(); schiffsindex++)
             {
-                Schiffsplatzierung platzierung = FLOTTE.get(index);
-                assertTrue(spiel.platziereSchiff(spielseite, index, platzierung.start(), platzierung.ausrichtung()));
+                Schiffsplatzierung platzierung = FLOTTE.get(schiffsindex);
+                assertTrue(spiel.platziereSchiff(spielseite, schiffsindex, platzierung.start(), platzierung.ausrichtung()));
             }
             assertTrue(spiel.starte(spielseite, 0));
         }
@@ -144,7 +144,7 @@ class SpielTest
 
         assertTrue(spiel.spielerschuss(HOST, 8, 1, 0));
         String nachTreffer = spiel.spielzustand("host", HOST, 0);
-        assertEquals('h', zeichenkettenfeld(nachTreffer, "target").charAt(8));
+        assertEquals('t', zeichenkettenfeld(nachTreffer, "target").charAt(8));
         assertEquals('.', zeichenkettenfeld(nachTreffer, "target").charAt(9));
         assertEquals("PLAYER", zeichenkettenfeld(nachTreffer, "turn"));
         assertEquals("HIT", zeichenkettenfeld(nachTreffer, "result"));
@@ -202,16 +202,16 @@ class SpielTest
     {
         assertTrue(spiel.spielerschuss(HOST, WASSERFELD, 1, 0));
         String naherWasserschuss = spiel.spielzustand("guest", GUEST, 0);
-        assertEquals('m', zeichenkettenfeld(naherWasserschuss, "own").charAt(WASSERFELD));
+        assertEquals('w', zeichenkettenfeld(naherWasserschuss, "own").charAt(WASSERFELD));
         assertTrue(naherWasserschuss.contains("\"cell\":0,\"result\":\"WATER\""));
 
-        int farCell = 99;
-        assertTrue(spiel.spielerschuss(GUEST, farCell, 2, 0));
+        int fernesFeld = 99;
+        assertTrue(spiel.spielerschuss(GUEST, fernesFeld, 2, 0));
         String fernerWasserschuss = spiel.spielzustand("host", HOST, 0);
-        assertEquals('.', zeichenkettenfeld(fernerWasserschuss, "own").charAt(farCell));
+        assertEquals('.', zeichenkettenfeld(fernerWasserschuss, "own").charAt(fernesFeld));
         assertTrue(fernerWasserschuss.contains("\"cell\":null,\"result\":\"WATER\""));
         String ansichtDesSchuetzen = spiel.spielzustand("guest", GUEST, 0);
-        assertEquals('m', zeichenkettenfeld(ansichtDesSchuetzen, "target").charAt(farCell));
+        assertEquals('w', zeichenkettenfeld(ansichtDesSchuetzen, "target").charAt(fernesFeld));
         assertTrue(ansichtDesSchuetzen.contains("\"cell\":99,\"result\":\"WATER\""));
     }
 

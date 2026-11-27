@@ -87,7 +87,7 @@ enum Nation
      */
     record Schiff(String name, String schiffsklasse, int laenge, Schiffskategorie typ)
     {
-        String json()
+        String toJson()
         {
             return """
                     {"name":"%s","shipClass":"%s","length":%d,"image":"/ships/%s.svg"}

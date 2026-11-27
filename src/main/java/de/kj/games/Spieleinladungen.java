@@ -18,20 +18,20 @@ final class Spieleinladungen
     private static final long GUELTIGKEITSDAUER_NANOS = TimeUnit.MILLISECONDS.toNanos(GUELTIGKEITSDAUER_MILLIS);
 
     private final Map<String, Einladung> offeneEinladungen = new LinkedHashMap<>();
-    private final ScheduledExecutorService ablaufplanung = Executors.newSingleThreadScheduledExecutor(
+    private final ScheduledExecutorService ablaufplanExecutor = Executors.newSingleThreadScheduledExecutor(
             Thread.ofPlatform().name("game-request-expiry").daemon().factory());
 
     /**
      * Legt eine Einladung mit öffentlicher ID und separatem Gastgeber-Token an. Plant ihre automatische
      * Entfernung nach Ablauf der Frist.
      */
-    synchronized String erstelleEinladung(String name, Schwierigkeitsgrad schwierigkeitsgrad, long zeitpunkt)
+    synchronized String erstelleEinladung(String gastgeberName, Schwierigkeitsgrad schwierigkeitsgrad, long zeitpunkt)
     {
-        String id = UUID.randomUUID().toString();
-        String token = UUID.randomUUID().toString();
-        offeneEinladungen.put(id, new Einladung(id, token, name, schwierigkeitsgrad, zeitpunkt));
-        ablaufplanung.schedule(() -> entferneEinladung(id), GUELTIGKEITSDAUER_NANOS, TimeUnit.NANOSECONDS);
-        return "{\"id\":\"%s\",\"token\":\"%s\",\"lifetimeMillis\":%d}".formatted(id, token, GUELTIGKEITSDAUER_MILLIS);
+        String einladungsId = UUID.randomUUID().toString();
+        String gastgeberToken = UUID.randomUUID().toString();
+        offeneEinladungen.put(einladungsId, new Einladung(einladungsId, gastgeberToken, gastgeberName, schwierigkeitsgrad, zeitpunkt));
+        ablaufplanExecutor.schedule(() -> entferneEinladung(einladungsId), GUELTIGKEITSDAUER_NANOS, TimeUnit.NANOSECONDS);
+        return "{\"id\":\"%s\",\"token\":\"%s\",\"lifetimeMillis\":%d}".formatted(einladungsId, gastgeberToken, GUELTIGKEITSDAUER_MILLIS);
     }
 
     /**
@@ -40,7 +40,7 @@ final class Spieleinladungen
     synchronized String listeEinladungenAuf(long zeitpunkt)
     {
         entferneAbgelaufeneEinladungen(zeitpunkt);
-        String einladungen = offeneEinladungen.values().stream().map(einladung -> einladung.json(zeitpunkt))
+        String einladungen = offeneEinladungen.values().stream().map(einladung -> einladung.toJson(zeitpunkt))
                 .collect(Collectors.joining(","));
         return "{\"lifetimeMillis\":%d,\"requests\":[%s]}".formatted(GUELTIGKEITSDAUER_MILLIS, einladungen);
     }
@@ -49,18 +49,18 @@ final class Spieleinladungen
      * Entnimmt eine gültige Einladung für den Beitritt. Gibt {@code null} zurück, wenn sie fehlt, abgelaufen
      * ist oder mit dem Gastgeber-Token beansprucht wird.
      */
-    synchronized Einladung beansprucheEinladung(String id, String token, long zeitpunkt)
+    synchronized Einladung beansprucheEinladung(String einladungsId, String anfrageToken, long zeitpunkt)
     {
         entferneAbgelaufeneEinladungen(zeitpunkt);
-        Einladung einladung = offeneEinladungen.get(id);
-        if (einladung == null || einladung.token().equals(token)) return null;
-        return offeneEinladungen.remove(id);
+        Einladung einladung = offeneEinladungen.get(einladungsId);
+        if (einladung == null || einladung.gastgeberToken().equals(anfrageToken)) return null;
+        return offeneEinladungen.remove(einladungsId);
     }
 
-    synchronized boolean wartetAufMitspieler(String token, long zeitpunkt)
+    synchronized boolean wartetAufMitspieler(String gastgeberToken, long zeitpunkt)
     {
         entferneAbgelaufeneEinladungen(zeitpunkt);
-        return offeneEinladungen.values().stream().anyMatch(einladung -> einladung.token().equals(token));
+        return offeneEinladungen.values().stream().anyMatch(einladung -> einladung.gastgeberToken().equals(gastgeberToken));
     }
 
     private void entferneAbgelaufeneEinladungen(long zeitpunkt)
@@ -68,21 +68,21 @@ final class Spieleinladungen
         offeneEinladungen.values().removeIf(einladung -> zeitpunkt - einladung.erstelltAm() >= GUELTIGKEITSDAUER_NANOS);
     }
 
-    private synchronized void entferneEinladung(String id)
+    private synchronized void entferneEinladung(String einladungsId)
     {
-        offeneEinladungen.remove(id);
+        offeneEinladungen.remove(einladungsId);
     }
 
     /**
      * Speichert die öffentliche Einladungs-ID, das Gastgeber-Token und die Angaben zur geplanten Partie.
      */
-    record Einladung(String id, String token, String name, Schwierigkeitsgrad schwierigkeitsgrad, long erstelltAm)
+    record Einladung(String einladungsId, String gastgeberToken, String gastgeberName, Schwierigkeitsgrad schwierigkeitsgrad, long erstelltAm)
     {
-        private String json(long zeitpunkt)
+        private String toJson(long zeitpunkt)
         {
             long alterMillis = TimeUnit.NANOSECONDS.toMillis(zeitpunkt - erstelltAm);
             return "{\"id\":\"%s\",\"name\":%s,\"difficulty\":\"%s\",\"ageMillis\":%d}"
-                    .formatted(id, Json.inAnfuehrungszeichen(name), schwierigkeitsgrad.bezeichnung, alterMillis);
+                    .formatted(einladungsId, Json.inAnfuehrungszeichen(gastgeberName), schwierigkeitsgrad.bezeichnung, alterMillis);
         }
     }
 }

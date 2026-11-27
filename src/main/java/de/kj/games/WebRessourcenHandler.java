@@ -17,11 +17,11 @@ final class WebRessourcenHandler implements HttpHandler
      * lokale Datei Vorrang vor der mitgelieferten Ressource.
      */
     @Override
-    public void handle(HttpExchange exchange) throws IOException
+    public void handle(HttpExchange anfrage) throws IOException
     {
-        try (exchange)
+        try (anfrage)
         {
-            String pfad = exchange.getRequestURI().getPath();
+            String pfad = anfrage.getRequestURI().getPath();
             String ressource = switch (pfad)
             {
                 case "/" -> "index.html";
@@ -33,9 +33,9 @@ final class WebRessourcenHandler implements HttpHandler
                         || pfad.equals("/sounds/result-win.wav")
                         || pfad.matches("/sounds/sos/SOS-[0-9]{2}-[A-Za-z-]+\\.wav") ? pfad.substring(1) : null;
             };
-            if (ressource == null || !exchange.getRequestMethod().equals("GET"))
+            if (ressource == null || !anfrage.getRequestMethod().equals("GET"))
             {
-                exchange.sendResponseHeaders(404, -1);
+                anfrage.sendResponseHeaders(404, -1);
                 return;
             }
             String inhaltstyp = switch (ressource)
@@ -47,11 +47,11 @@ final class WebRessourcenHandler implements HttpHandler
             };
             if (ressource.equals("sounds/result-win.wav"))
             {
-                exchange.getResponseHeaders().set("Cache-Control", "no-store");
+                anfrage.getResponseHeaders().set("Cache-Control", "no-store");
                 byte[] lokaleMusik = lokaleSiegesmusik();
                 if (lokaleMusik != null)
                 {
-                    sende(exchange, inhaltstyp, lokaleMusik);
+                    sende(anfrage, inhaltstyp, lokaleMusik);
                     return;
                 }
             }
@@ -59,10 +59,10 @@ final class WebRessourcenHandler implements HttpHandler
             {
                 if (eingabe == null)
                 {
-                    exchange.sendResponseHeaders(404, -1);
+                    anfrage.sendResponseHeaders(404, -1);
                     return;
                 }
-                sende(exchange, inhaltstyp, eingabe.readAllBytes());
+                sende(anfrage, inhaltstyp, eingabe.readAllBytes());
             }
         }
     }
@@ -72,9 +72,9 @@ final class WebRessourcenHandler implements HttpHandler
      */
     private static byte[] lokaleSiegesmusik()
     {
-        String appData = System.getenv("LOCALAPPDATA");
-        if (appData == null || appData.isBlank()) return null;
-        Path datei = Path.of(appData, "Schiffeversenken", "result-win.wav");
+        String anwendungsdatenordner = System.getenv("LOCALAPPDATA");
+        if (anwendungsdatenordner == null || anwendungsdatenordner.isBlank()) return null;
+        Path datei = Path.of(anwendungsdatenordner, "Schiffeversenken", "result-win.wav");
         try
         {
             return Files.isReadable(datei) ? Files.readAllBytes(datei) : null;

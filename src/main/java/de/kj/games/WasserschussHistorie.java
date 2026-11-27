@@ -12,26 +12,25 @@ import static de.kj.games.Spiel.GROESSE;
 final class WasserschussHistorie
 {
     private final int garantierteGemerkteAnzahl;
-    // Prozentchance ab garantierteGemerkteAnzahl: Spieler 17–30, Computer 12–15 Felder je nach Schwierigkeit.
-    private final int vergesslichkeitWahrscheinlichkeit;
+    private final int vergesslichkeitsWahrscheinlichkeit;
     private final BitSet wasserschuesse = new BitSet(GROESSE * GROESSE);
 
     WasserschussHistorie(int garantierteGemerkteAnzahl, int vergesslichkeitsWahrscheinlichkeit)
     {
         this.garantierteGemerkteAnzahl = garantierteGemerkteAnzahl;
-        this.vergesslichkeitWahrscheinlichkeit = vergesslichkeitsWahrscheinlichkeit;
+        this.vergesslichkeitsWahrscheinlichkeit = vergesslichkeitsWahrscheinlichkeit;
     }
 
     /**
-     * Speichert einen neuen Wasserschuss und kann dabei ab der garantierten Anzahl mit der eingestellten
-     * Wahrscheinlichkeit einen früheren Eintrag vergessen.
+     * Speichert einen Wasserschuss. Ist das Feld bereits gespeichert, bleibt die Historie unverändert;
+     * andernfalls kann ab der garantierten Anzahl ein zufälliger früherer Eintrag vergessen werden.
      */
-    void fuegeHinzu(int feld, boolean istWasser, RandomGenerator zufallsgenerator)
+    void fuegeHinzu(int feld, RandomGenerator zufallsgenerator)
     {
-        if (!istWasser || wasserschuesse.get(feld)) return;
+        if (wasserschuesse.get(feld)) return;
 
         int gemerkteAnzahl = wasserschuesse.cardinality();
-        if (gemerkteAnzahl >= garantierteGemerkteAnzahl && zufallsgenerator.nextInt(100) < vergesslichkeitWahrscheinlichkeit)
+        if (gemerkteAnzahl >= garantierteGemerkteAnzahl && zufallsgenerator.nextInt(100) < vergesslichkeitsWahrscheinlichkeit)
         {
             int vergessenesFeld = wasserschuesse.stream().skip(zufallsgenerator.nextInt(gemerkteAnzahl)).findFirst().orElseThrow();
             wasserschuesse.clear(vergessenesFeld);

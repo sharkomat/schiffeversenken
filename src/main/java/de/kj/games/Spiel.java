@@ -94,7 +94,7 @@ final class Spiel
         Spieler spieler = spieler(spielseite);
         if (gestartet || spieler.bereit) return false;
         Spielfeld spielfeld = alleErsetzen ? new Spielfeld(spieler.nation.flotte) : spieler.spielfeld;
-        if (!spielfeld.ergaenzeZufaellig()) return false;
+        if (!spielfeld.versucheFlotteZufaelligZuVervollstaendigen()) return false;
         spieler.spielfeld = spielfeld;
         return true;
     }
@@ -115,7 +115,7 @@ final class Spiel
         }
         else
         {
-            if (!gast.spielfeld.ergaenzeZufaellig()) throw new IllegalStateException("Cannot place computer fleet");
+            if (!gast.spielfeld.versucheFlotteZufaelligZuVervollstaendigen()) throw new IllegalStateException("Cannot place computer fleet");
             computer = new ComputerZielsuche(gastgeber.nation.flotte.stream().map(Schiff::laenge).toList(), schwierigkeitsgrad);
             beginneGefecht(zeitpunkt);
         }
@@ -159,7 +159,10 @@ final class Spiel
         if (!gestartet || beendet || zugsteuerung.getAktiveSeite() != spielseite || feld < 0 || feld >= FELDER
                 || (mehrspieler && erwarteteZugnummer != zugsteuerung.getZugnummer())) return false;
         Schuss schuss = schiessen(spielseite, feld, zeitpunkt);
-        spieler(spielseite).wasserschussHistorie.fuegeHinzu(feld, schuss.ergebnis() == Ergebnis.WATER, ThreadLocalRandom.current());
+        if (schuss.ergebnis() == Ergebnis.WATER)
+        {
+            spieler(spielseite).wasserschussHistorie.fuegeHinzu(feld, ThreadLocalRandom.current());
+        }
         return true;
     }
 
@@ -201,13 +204,13 @@ final class Spiel
         {
             List<Schiff> schiffstypen = spiel.spieler(spielseite).nation.flotte;
             if (flotte.size() != schiffstypen.size()) throw new IllegalArgumentException("Incomplete fleet");
-            for (int index = 0; index < flotte.size(); index++)
+            for (int schiffsindex = 0; schiffsindex < flotte.size(); schiffsindex++)
             {
-                Schiffsplatzierung platzierung = flotte.get(index);
-                if (platzierung.laenge() != schiffstypen.get(index).laenge()
-                        || !spiel.platziereSchiff(spielseite, index, platzierung.start(), platzierung.ausrichtung()))
+                Schiffsplatzierung platzierung = flotte.get(schiffsindex);
+                if (platzierung.laenge() != schiffstypen.get(schiffsindex).laenge()
+                        || !spiel.platziereSchiff(spielseite, schiffsindex, platzierung.start(), platzierung.ausrichtung()))
                 {
-                    throw new IllegalArgumentException("Invalid placement for ship " + index);
+                    throw new IllegalArgumentException("Invalid placement for ship " + schiffsindex);
                 }
             }
             spiel.starte(spielseite, 0);
@@ -288,7 +291,7 @@ final class Spiel
         List<Schiffsposition> versenkteSchiffe = gegnerischesSpielfeld.versenkteFlotte();
         List<Schiffsposition> aufgedeckteSchiffe = gegnerAufdecken ? gegnerischesSpielfeld.verbleibendeFlotte() : List.of();
         int unbekannteSchiffe = gegnerAufdecken ? 0 : gegnerischesSpielfeld.anzahlPlatzierterSchiffe() - gegnerischesSpielfeld.anzahlVersenkterSchiffe();
-        List<Wiedergabeansicht> wiedergabe = beendet ? wiedergabeTreffer.stream().map(hit -> hit.ansichtFuer(spielseite)).toList() : List.of();
+        List<Wiedergabeansicht> wiedergabe = beendet ? wiedergabeTreffer.stream().map(treffer -> treffer.ansichtFuer(spielseite)).toList() : List.of();
         return new SpielzustandJson.Gefecht(betrachter.nation.bezeichnung, betrachter.spielfeld.sichtbareFelder(true, wasserAnzeigen),
                 gegnerischesSpielfeld.sichtbareFelder(gegnerAufdecken, betrachter.wasserschussHistorie::istWasserschussGemerkt),
                 relativeSeite(zugsteuerung.getAktiveSeite(), spielseite),
@@ -339,9 +342,9 @@ final class Spiel
 
         final int schrittweite;
 
-        Ausrichtung(int step)
+        Ausrichtung(int schrittweite)
         {
-            this.schrittweite = step;
+            this.schrittweite = schrittweite;
         }
     }
 

@@ -126,21 +126,21 @@ function makeBoard(board, onClick) {
 }
 
 function drawBoard(cells, board, interactive, canShoot) {
-    const labels = {".": "Unbeschossen", s: "Schiff", h: "Schiffstreffer", m: "Wassertreffer"};
+    const labels = {".": "Unbeschossen", s: "Schiff", t: "Schiffstreffer", w: "Wassertreffer"};
     cells.forEach((cell, i) => {
         const state = board[i];
         cell.classList.toggle("ship", state === "s");
-        cell.classList.toggle("hit", state === "h");
+        cell.classList.toggle("hit", state === "t");
         cell.setAttribute("aria-label", coordinate(i) + " · " + labels[state]);
         if (interactive) cell.setAttribute("aria-disabled", String(!canShoot));
         if (cell.dataset.state === state) return;
         cell.dataset.state = state;
         cell.replaceChildren();
-        if (state === "h" || state === "m") {
+        if (state === "t" || state === "w") {
             const mark = document.createElement("span");
-            mark.className = state === "h" ? "fire" : "dot";
+            mark.className = state === "t" ? "fire" : "dot";
             mark.setAttribute("aria-hidden", "true");
-            if (state === "h") mark.textContent = "🔥";
+            if (state === "t") mark.textContent = "🔥";
             cell.append(mark);
         }
     });
