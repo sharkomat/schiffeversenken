@@ -1,6 +1,5 @@
 package de.kj.games.spiel;
 
-import de.kj.games.json.SpielzustandJson;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -8,8 +7,8 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntPredicate;
 import java.util.random.RandomGenerator;
 
-import de.kj.games.json.SpielzustandJson.Wiedergabeansicht;
-import de.kj.games.json.SpielzustandJson.Schussansicht;
+import de.kj.games.spiel.SpielzustandJson.Wiedergabeansicht;
+import de.kj.games.spiel.SpielzustandJson.Schussansicht;
 import de.kj.games.spiel.Nation.Schiff;
 import de.kj.games.spiel.Spielfeld.Ergebnis;
 import de.kj.games.spiel.Spielfeld.Schiffsposition;
@@ -20,8 +19,7 @@ import de.kj.games.spiel.Spielfeld.Schiffsposition;
  */
 public final class Spiel
 {
-    public static final int GROESSE = Spielfeld.GROESSE;
-    private static final int FELDER = GROESSE * GROESSE;
+    private static final int FELDER = Spielfeld.GROESSE * Spielfeld.GROESSE;
     private final Schwierigkeitsgrad schwierigkeitsgrad;
     private final Spieler gastgeber;
     private final Spieler gast;
@@ -330,23 +328,6 @@ public final class Spiel
         Spielseite andereSeite()
         {
             return this == HOST ? GUEST : HOST;
-        }
-    }
-
-    /**
-     * Definiert die Ausrichtung eines Schiffs und den Schritt zwischen benachbarten Feldern im eindimensionalen
-     * Spielfeld.
-     */
-    public enum Ausrichtung
-    {
-        HORIZONTAL(1),
-        VERTICAL(GROESSE);
-
-        final int schrittweite;
-
-        Ausrichtung(int schrittweite)
-        {
-            this.schrittweite = schrittweite;
         }
     }
 

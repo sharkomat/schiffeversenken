@@ -18,7 +18,7 @@ class ComputerZielsucheTest
         zielsuche.schussergebnisMerken(55, true, null, zufall);
         zielsuche.schussergebnisMerken(44, true, null, zufall);
         zielsuche.schussergebnisMerken(45, true,
-                new Schiffsplatzierung(44, Spiel.Ausrichtung.HORIZONTAL, 2), zufall);
+                new Schiffsplatzierung(44, Ausrichtung.HORIZONTAL, 2), zufall);
 
         int ziel = zielsuche.waehleZiel(zufall, feld -> false);
         assertTrue(ziel == 53 || ziel == 56, "Die offenen Treffer müssen weiter verfolgt werden: " + ziel);

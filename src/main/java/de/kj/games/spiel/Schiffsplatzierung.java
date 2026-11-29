@@ -2,13 +2,13 @@ package de.kj.games.spiel;
 
 import java.util.List;
 
-import static de.kj.games.spiel.Spiel.GROESSE;
+import static de.kj.games.spiel.Spielfeld.GROESSE;
 
 /**
  * Beschreibt die Position eines Schiffs über Startfeld, Ausrichtung und Länge. Dieselben Platzierungsregeln
  * gelten beim Aufstellen und bei der Zielsuche des Computers.
  */
-public record Schiffsplatzierung(int startfeld, Spiel.Ausrichtung ausrichtung, int laenge)
+public record Schiffsplatzierung(int startfeld, Ausrichtung ausrichtung, int laenge)
 {
     int feld(int versatz)
     {
@@ -31,7 +31,7 @@ public record Schiffsplatzierung(int startfeld, Spiel.Ausrichtung ausrichtung, i
      */
     boolean passtAufSpielfeld()
     {
-        int versatz = ausrichtung == Spiel.Ausrichtung.HORIZONTAL ? startfeld % GROESSE : startfeld / GROESSE;
+        int versatz = ausrichtung == Ausrichtung.HORIZONTAL ? startfeld % GROESSE : startfeld / GROESSE;
         return startfeld >= 0 && startfeld < GROESSE * GROESSE && versatz + laenge <= GROESSE;
     }
 
@@ -47,7 +47,7 @@ public record Schiffsplatzierung(int startfeld, Spiel.Ausrichtung ausrichtung, i
         int spaltenabstand = abstand(startfeld % GROESSE, feldende % GROESSE, andere.startfeld % GROESSE, anderesFeldende % GROESSE);
         if (zeilenabstand > 1 || spaltenabstand > 1) return true;
         return ausrichtung == andere.ausrichtung
-                && (ausrichtung == Spiel.Ausrichtung.HORIZONTAL ? zeilenabstand == 1 : spaltenabstand == 1);
+                && (ausrichtung == Ausrichtung.HORIZONTAL ? zeilenabstand == 1 : spaltenabstand == 1);
     }
 
     /**

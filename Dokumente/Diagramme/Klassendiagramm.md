@@ -47,6 +47,13 @@ classDiagram
         class Schwierigkeitsgrad {
             <<enumeration>>
         }
+        class SpielzustandJson {
+            +aufstellung(stammdaten, ansicht) String
+            +gefecht(stammdaten, ansicht) String
+        }
+        class Ausrichtung {
+            <<enumeration>>
+        }
         class ComputerZielsuche
         class WasserschussHistorie
     }
@@ -55,10 +62,6 @@ classDiagram
         class Json {
             +inAnfuehrungszeichen(text) String
             +elementeToJson(elemente, toJson) String
-        }
-        class SpielzustandJson {
-            +aufstellung(stammdaten, ansicht) String
-            +gefecht(stammdaten, ansicht) String
         }
     }
 
@@ -84,7 +87,9 @@ classDiagram
     ComputerZielsuche --> WasserschussHistorie
     ComputerZielsuche --> Schwierigkeitsgrad
     WasserschussHistorie --> Feldmenge
-    Schiffsplatzierung --> Spiel
+    Schiffsplatzierung --> Spielfeld
+    Schiffsplatzierung --> Ausrichtung
+    Ausrichtung --> Spielfeld
     Schiffsplatzierung --> Feldmenge
 
     SpielzustandJson --> Json

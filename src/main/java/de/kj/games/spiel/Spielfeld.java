@@ -5,7 +5,6 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
 
-import de.kj.games.spiel.Spiel.Ausrichtung;
 import de.kj.games.spiel.Nation.Schiff;
 
 /**
@@ -14,7 +13,7 @@ import de.kj.games.spiel.Nation.Schiff;
  */
 public final class Spielfeld
 {
-    static final int GROESSE = 10;
+    public static final int GROESSE = 10;
     private static final int FELDER = GROESSE * GROESSE;
 
     private final PlatziertesSchiff[] schiffe = new PlatziertesSchiff[FELDER];

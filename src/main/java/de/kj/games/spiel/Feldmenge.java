@@ -16,7 +16,7 @@ final class Feldmenge
 
     Feldmenge()
     {
-        felder = new BitSet(Spiel.GROESSE * Spiel.GROESSE);
+        felder = new BitSet(Spielfeld.GROESSE * Spielfeld.GROESSE);
     }
 
     private Feldmenge(BitSet felder)
@@ -87,7 +87,7 @@ final class Feldmenge
 
     void kehreUm()
     {
-        felder.flip(0, Spiel.GROESSE * Spiel.GROESSE);
+        felder.flip(0, Spielfeld.GROESSE * Spielfeld.GROESSE);
     }
 
     Feldmenge kopie()

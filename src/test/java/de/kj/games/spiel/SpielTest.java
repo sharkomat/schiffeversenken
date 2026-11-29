@@ -7,8 +7,8 @@ import java.time.Duration;
 import java.util.List;
 import java.util.regex.Pattern;
 
-import static de.kj.games.spiel.Spiel.Ausrichtung.HORIZONTAL;
-import static de.kj.games.spiel.Spiel.Ausrichtung.VERTICAL;
+import static de.kj.games.spiel.Ausrichtung.HORIZONTAL;
+import static de.kj.games.spiel.Ausrichtung.VERTICAL;
 import static de.kj.games.spiel.Spiel.Spielseite.GUEST;
 import static de.kj.games.spiel.Spiel.Spielseite.HOST;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -139,7 +139,7 @@ class SpielTest
     {
         String vorDemSchuss = spiel.spielzustand("host", HOST, 0);
         assertEquals('s', zeichenkettenfeld(vorDemSchuss, "own").charAt(8));
-        assertEquals(".".repeat(Spiel.GROESSE * Spiel.GROESSE), zeichenkettenfeld(vorDemSchuss, "target"));
+        assertEquals(".".repeat(Spielfeld.GROESSE * Spielfeld.GROESSE), zeichenkettenfeld(vorDemSchuss, "target"));
         assertTrue(vorDemSchuss.contains("\"unknown\":5"));
 
         assertTrue(spiel.spielerschuss(HOST, 8, 1, 0));

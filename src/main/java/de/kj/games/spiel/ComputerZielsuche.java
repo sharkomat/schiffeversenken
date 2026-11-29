@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.function.IntPredicate;
 import java.util.random.RandomGenerator;
 
-import static de.kj.games.spiel.Spiel.GROESSE;
+import static de.kj.games.spiel.Spielfeld.GROESSE;
 
 /**
  * Wählt das nächste Schussziel des Computers anhand der bisherigen Schussergebnisse und des Schwierigkeitsgrads.
@@ -41,7 +41,7 @@ final class ComputerZielsuche
         if (schwierigkeitsgrad != Schwierigkeitsgrad.SCHWER) return;
         for (int laenge : schiffslaengen.stream().distinct().toList())
         {
-            for (Spiel.Ausrichtung ausrichtung : Spiel.Ausrichtung.values())
+            for (Ausrichtung ausrichtung : Ausrichtung.values())
             {
                 for (int startfeld = 0; startfeld < GROESSE * GROESSE; startfeld++)
                 {

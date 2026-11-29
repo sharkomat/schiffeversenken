@@ -1,7 +1,6 @@
-package de.kj.games.json;
+package de.kj.games.spiel;
 
-import de.kj.games.spiel.Nation;
-import de.kj.games.spiel.Schiffsplatzierung;
+import de.kj.games.json.Json;
 
 import java.util.List;
 

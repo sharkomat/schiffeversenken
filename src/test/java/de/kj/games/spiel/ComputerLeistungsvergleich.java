@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.SplittableRandom;
 
-import static de.kj.games.spiel.Spiel.Ausrichtung.HORIZONTAL;
-import static de.kj.games.spiel.Spiel.Ausrichtung.VERTICAL;
+import static de.kj.games.spiel.Ausrichtung.HORIZONTAL;
+import static de.kj.games.spiel.Ausrichtung.VERTICAL;
 
 /**
  * Vergleicht die Schwierigkeitsstufen in simulierten Duellen mit identischen Flottenaufstellungen. Gibt Siege,

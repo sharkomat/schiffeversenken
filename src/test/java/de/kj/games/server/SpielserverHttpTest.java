@@ -1,6 +1,7 @@
 package de.kj.games.server;
 
 import de.kj.games.spiel.Spiel;
+import de.kj.games.spiel.Spielfeld;
 
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
@@ -274,7 +275,7 @@ class SpielserverHttpTest
      */
     private String schiesseBisWasser(String id) throws IOException, InterruptedException
     {
-        for (int feld = 0; feld < Spiel.GROESSE; feld++)
+        for (int feld = 0; feld < Spielfeld.GROESSE; feld++)
         {
             String zustand = pruefeErfolgreicheAntwort(sendeAnfrage("POST", "/api/shot", id, Integer.toString(feld)));
             if (zeichenkettenfeld(zustand, "result").equals("WATER"))

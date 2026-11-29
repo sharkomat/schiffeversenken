@@ -2,8 +2,8 @@ package de.kj.games.spiel;
 
 import org.junit.jupiter.api.Test;
 
-import static de.kj.games.spiel.Spiel.Ausrichtung.HORIZONTAL;
-import static de.kj.games.spiel.Spiel.Ausrichtung.VERTICAL;
+import static de.kj.games.spiel.Ausrichtung.HORIZONTAL;
+import static de.kj.games.spiel.Ausrichtung.VERTICAL;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

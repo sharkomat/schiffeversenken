@@ -1,5 +1,7 @@
 package de.kj.games.server;
 
+import de.kj.games.spiel.Ausrichtung;
+
 import de.kj.games.spiel.Nation;
 import de.kj.games.spiel.Schwierigkeitsgrad;
 import de.kj.games.spiel.Spiel;
@@ -178,7 +180,7 @@ final class SpielApiHandler implements HttpHandler
         Spiel spiel = sitzung.spiel();
         spiel.verarbeiteFristen(nanoZeit.getAsLong());
         boolean platziert = spiel.platziereSchiff(sitzung.spielseite(), Integer.parseInt(teile[0]), Integer.parseInt(teile[1]),
-                Spiel.Ausrichtung.valueOf(teile[2]));
+                Ausrichtung.valueOf(teile[2]));
         aktualisiere(anfrage, sitzung, sitzungsId, platziert, "Dieses Schiff kann dort nicht platziert werden.");
     }
 
