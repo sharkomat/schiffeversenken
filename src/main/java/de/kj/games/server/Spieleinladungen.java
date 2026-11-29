@@ -61,7 +61,9 @@ final class Spieleinladungen
     synchronized boolean wartetAufMitspieler(String gastgeberToken, long zeitpunkt)
     {
         entferneAbgelaufeneEinladungen(zeitpunkt);
-        return offeneEinladungen.values().stream().anyMatch(einladung -> einladung.gastgeberToken().equals(gastgeberToken));
+        return offeneEinladungen.values()
+                .stream()
+                .anyMatch(einladung -> einladung.gastgeberToken().equals(gastgeberToken));
     }
 
     private void entferneAbgelaufeneEinladungen(long zeitpunkt)
@@ -77,7 +79,8 @@ final class Spieleinladungen
     /**
      * Speichert die öffentliche Einladungs-ID, das Gastgeber-Token und die Angaben zur geplanten Partie.
      */
-    record Einladung(String einladungsId, String gastgeberToken, String gastgeberName, Schwierigkeitsgrad schwierigkeitsgrad, long erstelltAm)
+    record Einladung(String einladungsId, String gastgeberToken, String gastgeberName,
+                     Schwierigkeitsgrad schwierigkeitsgrad, long erstelltAm)
     {
         private String toJson(long zeitpunkt)
         {

@@ -2,7 +2,6 @@ package de.kj.games.server;
 
 import de.kj.games.spiel.Spiel;
 import de.kj.games.spiel.Spielfeld;
-
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -90,7 +89,7 @@ class SpielserverHttpTest
         var ersatz = sendeAnfrage("POST", "/api/setup", alteId, "");
         assertEquals(201, ersatz.statusCode());
         String neueId = zeichenkettenfeld(ersatz.body(), "id");
-        assertEquals("Mittel", zeichenkettenfeld(ersatz.body(), "difficulty"));
+        assertEquals("Leicht", zeichenkettenfeld(ersatz.body(), "difficulty"));
         assertNotEquals(alteId, neueId);
         assertEquals(404, sendeAnfrage("GET", "/api/game", alteId, null).statusCode());
         assertEquals(200, sendeAnfrage("GET", "/api/game", neueId, null).statusCode());
@@ -124,10 +123,10 @@ class SpielserverHttpTest
 
         String nachWasserschuss = schiesseBisWasser(id);
         assertEquals("COMPUTER", zeichenkettenfeld(nachWasserschuss, "turn"));
-        assertEquals(1_500, ganzzahlfeld(nachWasserschuss, "computerWaitMillis"));
+        assertEquals(1100, ganzzahlfeld(nachWasserschuss, "computerWaitMillis"));
         assertEquals(0, ganzzahlfeld(nachWasserschuss, "opponentShots"));
 
-        nanoTime.addAndGet(Duration.ofMillis(1_499).toNanos());
+        nanoTime.addAndGet(Duration.ofMillis(1099).toNanos());
         var zuFrueh = sendeAnfrage("POST", "/api/computer", id, null);
         pruefeFehlerantwort(409, "Der Computer wartet noch auf seinen nächsten Schuss.", zuFrueh);
         assertEquals(0, ganzzahlfeld(pruefeErfolgreicheAntwort(sendeAnfrage("GET", "/api/game", id, null)), "opponentShots"));

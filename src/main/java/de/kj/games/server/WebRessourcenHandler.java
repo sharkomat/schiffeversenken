@@ -87,7 +87,8 @@ final class WebRessourcenHandler implements HttpHandler
 
     private static void sende(HttpExchange anfrage, String inhaltstyp, byte[] inhalt) throws IOException
     {
-        anfrage.getResponseHeaders().set("Content-Type", inhaltstyp.startsWith("audio/") ? inhaltstyp : inhaltstyp + "; charset=utf-8");
+        anfrage.getResponseHeaders()
+                .set("Content-Type", inhaltstyp.startsWith("audio/") ? inhaltstyp : inhaltstyp + "; charset=utf-8");
         anfrage.sendResponseHeaders(200, inhalt.length);
         anfrage.getResponseBody().write(inhalt);
     }

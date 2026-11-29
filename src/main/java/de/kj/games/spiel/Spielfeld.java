@@ -62,7 +62,8 @@ public final class Spielfeld
      */
     boolean platziereSchiff(int schiffsindex, int startfeld, Ausrichtung ausrichtung)
     {
-        if (schiffsindex < 0 || schiffsindex >= platzierteSchiffe.length || platzierteSchiffe[schiffsindex] != null) return false;
+        if (schiffsindex < 0 || schiffsindex >= platzierteSchiffe.length || platzierteSchiffe[schiffsindex] != null)
+            return false;
         Schiff typ = flotte.get(schiffsindex);
         Schiffsplatzierung platzierung = new Schiffsplatzierung(startfeld, ausrichtung, typ.laenge());
         if (!istPlatzierungZulaessig(platzierung)) return false;
@@ -74,7 +75,8 @@ public final class Spielfeld
 
     boolean entferneSchiff(int schiffsindex)
     {
-        if (schiffsindex < 0 || schiffsindex >= platzierteSchiffe.length || platzierteSchiffe[schiffsindex] == null) return false;
+        if (schiffsindex < 0 || schiffsindex >= platzierteSchiffe.length || platzierteSchiffe[schiffsindex] == null)
+            return false;
         PlatziertesSchiff schiff = platzierteSchiffe[schiffsindex];
         for (int versatz = 0; versatz < schiff.platzierung.laenge(); versatz++)
         {
@@ -91,7 +93,10 @@ public final class Spielfeld
 
     List<Schiffsposition> platzierteFlotte()
     {
-        return Arrays.stream(platzierteSchiffe).filter(Objects::nonNull).map(PlatziertesSchiff::alsPlatzierung).toList();
+        return Arrays.stream(platzierteSchiffe)
+                .filter(Objects::nonNull)
+                .map(PlatziertesSchiff::alsPlatzierung)
+                .toList();
     }
 
     List<Schiffsposition> verbleibendeFlotte()
@@ -180,7 +185,10 @@ public final class Spielfeld
      */
     public enum Feldzustand
     {
-        UNBEKANNT('.'), SCHIFF('s'), TREFFER('t'), WASSER('w');
+        UNBEKANNT('.'),
+        SCHIFF('s'),
+        TREFFER('t'),
+        WASSER('w');
 
         private final char zeichen;
 

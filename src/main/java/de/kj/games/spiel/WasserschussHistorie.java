@@ -30,7 +30,10 @@ final class WasserschussHistorie
         int gemerkteAnzahl = wasserschuesse.anzahl();
         if (gemerkteAnzahl >= garantierteGemerkteAnzahl && zufallsgenerator.nextInt(100) < vergesslichkeitsWahrscheinlichkeit)
         {
-            int vergessenesFeld = wasserschuesse.stream().skip(zufallsgenerator.nextInt(gemerkteAnzahl)).findFirst().orElseThrow();
+            int vergessenesFeld = wasserschuesse.stream()
+                    .skip(zufallsgenerator.nextInt(gemerkteAnzahl))
+                    .findFirst()
+                    .orElseThrow();
             wasserschuesse.entferne(vergessenesFeld);
         }
         wasserschuesse.fuegeHinzu(feld);

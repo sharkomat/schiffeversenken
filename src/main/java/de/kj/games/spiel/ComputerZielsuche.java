@@ -46,7 +46,8 @@ final class ComputerZielsuche
                 for (int startfeld = 0; startfeld < GROESSE * GROESSE; startfeld++)
                 {
                     Schiffsplatzierung platzierung = new Schiffsplatzierung(startfeld, ausrichtung, laenge);
-                    if (platzierung.passtAufSpielfeld()) positionen.add(new Position(platzierung, platzierung.belegteFelder()));
+                    if (platzierung.passtAufSpielfeld())
+                        positionen.add(new Position(platzierung, platzierung.belegteFelder()));
                 }
             }
         }
@@ -109,7 +110,8 @@ final class ComputerZielsuche
                 meisteTreffer = bewertung.hoechsteTrefferzahl();
                 besteBewertung = bewertung.gewichtung();
             }
-            if (bewertung.hoechsteTrefferzahl() == meisteTreffer && bewertung.gewichtung() == besteBewertung) besteFelder.add(feld);
+            if (bewertung.hoechsteTrefferzahl() == meisteTreffer && bewertung.gewichtung() == besteBewertung)
+                besteFelder.add(feld);
         }
         return besteFelder.get(zufallsgenerator.nextInt(besteFelder.size()));
     }
@@ -213,7 +215,8 @@ final class ComputerZielsuche
                 Feldmenge abgedeckt = position.felder().kopie();
                 abgedeckt.behalteNur(zuzuordnendeTreffer);
                 // Ein vollständig getroffenes Schiff wäre bereits versenkt.
-                if (abgedeckt.anzahl() < platzierung.laenge()) zielkandidaten.add(new Zielkandidat(platzierung, abgedeckt));
+                if (abgedeckt.anzahl() < platzierung.laenge())
+                    zielkandidaten.add(new Zielkandidat(platzierung, abgedeckt));
             }
         }
 
@@ -236,9 +239,9 @@ final class ComputerZielsuche
      * Prüft rekursiv, ob sich Treffer auf nicht versenkten Schiffen mit dem Kandidaten und weiteren passenden
      * Positionen vollständig erklären lassen. Jeder Prüfschritt verwendet eine eigene Zuordnung.
      *
-     * @param zielkandidat die als Nächstes zu prüfende mögliche Schiffsposition mit ihren Treffern
+     * @param zielkandidat   die als Nächstes zu prüfende mögliche Schiffsposition mit ihren Treffern
      * @param zielkandidaten mögliche Schiffspositionen für die Zuordnung weiterer Treffer
-     * @param zuordnung der bisherige Stand des Prüfversuchs
+     * @param zuordnung      der bisherige Stand des Prüfversuchs
      */
     private static boolean kannVerwendetWerden(Zielkandidat zielkandidat, List<Zielkandidat> zielkandidaten,
                                                Zuordnung zuordnung)
@@ -266,12 +269,13 @@ final class ComputerZielsuche
     /**
      * Beschreibt einen Prüfschritt bei der probeweisen Zuordnung von Treffern zu Schiffsplatzierungen.
      *
-     * @param zuzuordnendeTreffer bereits erzielte Treffer auf nicht versenkten Schiffen,
-     *                            für die noch eine Schiffsplatzierung gefunden werden muss
+     * @param zuzuordnendeTreffer  bereits erzielte Treffer auf nicht versenkten Schiffen,
+     *                             für die noch eine Schiffsplatzierung gefunden werden muss
      * @param schiffsplatzierungen bereits probeweise zugeordnete Schiffsplatzierungen,
      *                             mit denen weitere Platzierungen verträglich sein müssen
-     * @param uebrigeSchiffe Schiffe, die nach den bisherigen probeweisen Zuordnungen
-     *                       für weitere Platzierungen noch übrig sind
+     * @param uebrigeSchiffe       Schiffe, die nach den bisherigen probeweisen Zuordnungen
+     *                             für weitere Platzierungen noch übrig sind
+     *
      * AI generated
      */
     private record Zuordnung(Feldmenge zuzuordnendeTreffer, List<Schiffsplatzierung> schiffsplatzierungen,
@@ -289,7 +293,9 @@ final class ComputerZielsuche
             return zuzuordnendeTreffer.kopie();
         }
 
-        /** Erstellt den nächsten Prüfstand mit der probeweise hinzugefügten Platzierung. */
+        /**
+         * Erstellt den nächsten Prüfstand mit der probeweise hinzugefügten Platzierung.
+         */
         Zuordnung mit(Zielkandidat kandidat)
         {
             List<Schiffsplatzierung> neuePlatzierungen = new ArrayList<>(schiffsplatzierungen);
@@ -313,7 +319,7 @@ final class ComputerZielsuche
      * verwendet.
      *
      * @param platzierung mögliche Lage des Schiffs
-     * @param felder alle Felder, die das Schiff an dieser Position belegen würde
+     * @param felder      alle Felder, die das Schiff an dieser Position belegen würde
      */
     private record Position(Schiffsplatzierung platzierung, Feldmenge felder)
     {
@@ -324,7 +330,7 @@ final class ComputerZielsuche
      * abdeckt. Die Feldmenge enthält diese Treffer und dient ihrer Zuordnung sowie der Bewertung freier Zielfelder.
      *
      * @param platzierung mögliche Lage des Schiffs
-     * @param treffer Treffer auf nicht versenkten Schiffen auf den Feldern dieser Platzierung
+     * @param treffer     Treffer auf nicht versenkten Schiffen auf den Feldern dieser Platzierung
      */
     private record Zielkandidat(Schiffsplatzierung platzierung, Feldmenge treffer)
     {
@@ -343,13 +349,16 @@ final class ComputerZielsuche
             return new Feldbewertung(trefferzahl, bisherigeGewichtung + gewichtung);
         }
 
-        /** Ermittelt den Abstand des Felds zum nächstgelegenen Treffer dieser Platzierung. */
+        /**
+         * Ermittelt den Abstand des Felds zum nächstgelegenen Treffer dieser Platzierung.
+         */
         private int abstandZumTreffer(int versatz)
         {
             int abstand = platzierung.laenge();
             for (int nachbar = 0; nachbar < platzierung.laenge(); nachbar++)
             {
-                if (treffer.enthaelt(platzierung.feld(nachbar))) abstand = Math.min(abstand, Math.abs(versatz - nachbar));
+                if (treffer.enthaelt(platzierung.feld(nachbar)))
+                    abstand = Math.min(abstand, Math.abs(versatz - nachbar));
             }
             return abstand;
         }

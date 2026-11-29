@@ -28,7 +28,7 @@ classDiagram
             +stelleZufaelligAuf(spielseite, alleErsetzen) boolean
             +starte(spielseite, zeitpunkt) boolean
             +verarbeiteFristen(zeitpunkt) void
-            +spielerschuss(spielseite, feld, zugnummer, zeitpunkt) boolean
+            +spielerschuss(spielseite, feld, erwarteteZugnummer, zeitpunkt) boolean
             +computerschuss(zeitpunkt) boolean
             +computerWartezeitMillis(zeitpunkt) long
             +spielzustand(id, spielseite, zeitpunkt) String
@@ -67,8 +67,14 @@ classDiagram
 
     Spielserver --> SpielApiHandler
     Spielserver --> WebRessourcenHandler
-    SpielApiHandler --> Spieleinladungen
     SpielApiHandler --> Spiel
+    SpielApiHandler --> Nation
+    SpielApiHandler --> Schwierigkeitsgrad
+    SpielApiHandler --> Ausrichtungeinladungen
+    SpielApiHandler --> Spiel
+    SpielApiHandler --> Nation
+    SpielApiHandler --> Schwierigkeitsgrad
+    SpielApiHandler --> Ausrichtung
     Spieleinladungen --> Schwierigkeitsgrad
     Spieleinladungen --> Json
 
@@ -78,15 +84,23 @@ classDiagram
     Spiel --> Nation
     Spiel --> Schwierigkeitsgrad
     Spiel --> SpielzustandJson
+    Spiel --> Ausrichtung
+    Spiel --> Schiffsplatzierung
+    Spiel --> WasserschussHistorie
+    Zugsteuerung --> Spiel
 
     Spielfeld --> Schiffsplatzierung
     Spielfeld --> Nation
+    Spielfeld --> Ausrichtung
     ComputerZielsuche --> Schiffsplatzierung
     ComputerZielsuche --> Schiffsbestand
     ComputerZielsuche --> Feldmenge
     ComputerZielsuche --> WasserschussHistorie
     ComputerZielsuche --> Schwierigkeitsgrad
+    ComputerZielsuche --> Spielfeld
+    ComputerZielsuche --> Ausrichtung
     WasserschussHistorie --> Feldmenge
+    Feldmenge --> Spielfeld
     Schiffsplatzierung --> Spielfeld
     Schiffsplatzierung --> Ausrichtung
     Ausrichtung --> Spielfeld

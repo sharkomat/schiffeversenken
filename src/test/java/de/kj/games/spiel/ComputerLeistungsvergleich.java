@@ -25,6 +25,7 @@ public final class ComputerLeistungsvergleich
      * Startet den Vergleich für jedes Paar von Schwierigkeitsstufen. Optional können die Anzahl der Partien pro
      * Paar und der Startwert für den Zufallsgenerator angegeben werden.
      * Beispiel: {@code 1000 20261123} simuliert 1000 Partien pro Paar mit dem Startwert 20261123.
+     *
      * @param args optionale gerade Partienzahl ab 26 und optionaler Startwert
      */
     public static void main(String[] args)

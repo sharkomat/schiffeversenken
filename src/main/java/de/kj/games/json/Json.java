@@ -18,6 +18,7 @@ public final class Json
     {
         return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
+
     /**
      * Wandelt Listenelemente in JSON um und verbindet sie durch Kommas.
      */

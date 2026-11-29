@@ -1,7 +1,6 @@
 package de.kj.games.spiel;
 
 
-
 /**
  * Definiert die Schwierigkeitsstufen und ihre Einstellungen für das Wasserschussgedächtnis von Spieler und
  * Computer. Legt außerdem die Wahrscheinlichkeit für einen absichtlichen Wasserschuss des Computers fest.

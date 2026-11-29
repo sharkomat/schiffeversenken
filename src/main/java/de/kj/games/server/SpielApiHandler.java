@@ -1,11 +1,9 @@
 package de.kj.games.server;
 
 import de.kj.games.spiel.Ausrichtung;
-
 import de.kj.games.spiel.Nation;
 import de.kj.games.spiel.Schwierigkeitsgrad;
 import de.kj.games.spiel.Spiel;
-
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
@@ -98,7 +96,7 @@ final class SpielApiHandler implements HttpHandler
         Schwierigkeitsgrad schwierigkeitsgrad;
         try
         {
-            schwierigkeitsgrad = auswahl.isEmpty() ? Schwierigkeitsgrad.MITTEL : Schwierigkeitsgrad.valueOf(auswahl);
+            schwierigkeitsgrad = auswahl.isEmpty() ? Schwierigkeitsgrad.LEICHT : Schwierigkeitsgrad.valueOf(auswahl);
         }
         catch (IllegalArgumentException ungueltig)
         {
@@ -297,7 +295,8 @@ final class SpielApiHandler implements HttpHandler
             return;
         }
         long zeitpunkt = nanoZeit.getAsLong();
-        Spieleinladungen.Einladung einladung = spieleinladungen.beansprucheEinladung(einladungsId, anfrage.getRequestHeaders().getFirst("X-Game-Id"), zeitpunkt);
+        Spieleinladungen.Einladung einladung = spieleinladungen.beansprucheEinladung(einladungsId, anfrage.getRequestHeaders()
+                .getFirst("X-Game-Id"), zeitpunkt);
         if (einladung == null)
         {
             sendeJson(anfrage, 409, "{\"error\":\"Diese Spielanfrage ist nicht mehr verfügbar.\"}");

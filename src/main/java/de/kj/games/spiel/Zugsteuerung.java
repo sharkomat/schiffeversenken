@@ -12,7 +12,7 @@ final class Zugsteuerung
 {
     private static final long AUFSTELLUNGSZEIT = TimeUnit.SECONDS.toNanos(60);
     private static final long ZUGZEIT = TimeUnit.SECONDS.toNanos(12);
-    private static final long COMPUTERPAUSE = TimeUnit.MILLISECONDS.toNanos(1_500);
+    private static final long COMPUTERPAUSE = TimeUnit.MILLISECONDS.toNanos(1100);
     private static final long NANOS_PRO_MILLISEKUNDE = TimeUnit.MILLISECONDS.toNanos(1);
 
     private final long schussintervall;

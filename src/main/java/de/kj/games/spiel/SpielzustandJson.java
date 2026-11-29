@@ -21,33 +21,39 @@ public final class SpielzustandJson
     /**
      * Enthält die Angaben, die der Browser in beiden Spielphasen erhält.
      */
-    public record Stammdaten(String id, String schwierigkeitsgrad, String spielmodus, String spielername, String gegnername,
-                      Long restzeitMillis)
+    public record Stammdaten(String id, String schwierigkeitsgrad, String spielmodus, String spielername,
+                             String gegnername,
+                             Long restzeitMillis)
     {
         private String toJson()
         {
             return """
                     "id":"%s","difficulty":"%s","mode":"%s","playerName":%s,"opponentName":%s
-                    """.formatted(id, schwierigkeitsgrad, spielmodus, Json.inAnfuehrungszeichen(spielername), Json.inAnfuehrungszeichen(gegnername)).stripTrailing();
+                    """.formatted(id, schwierigkeitsgrad, spielmodus, Json.inAnfuehrungszeichen(spielername), Json.inAnfuehrungszeichen(gegnername))
+                    .stripTrailing();
         }
     }
 
     /**
      * Enthält das eigene Spielfeld und die Platzierungsoptionen für die Aufstellungsphase.
      */
-    public record Aufstellung(String nation, List<Feldzustand> eigenesSpielfeld, boolean bereit, List<Aufstellungsoption> schiffe,
-                       List<Schiffsposition> eigeneFlotte)
+    public record Aufstellung(String nation, List<Feldzustand> eigenesSpielfeld, boolean bereit,
+                              List<Aufstellungsoption> schiffe,
+                              List<Schiffsposition> eigeneFlotte)
     {
     }
 
     /**
      * Enthält die sichtbaren Spielfelder, den Zug, die Schussstatistik und gegebenenfalls das Ergebnis.
      */
-    public record Gefecht(String nation, List<Feldzustand> eigenesSpielfeld, List<Feldzustand> gegnerischesSpielfeld, String amZug, String sieger, boolean beendet,
-                   long zugnummer, int schuesse, int treffer, int gegnerischeSchuesse, int gegnerischeTreffer,
-                   List<Schiffsposition> eigeneFlotte, List<Schiffsposition> versenkteSchiffe, List<Schiffsposition> aufgedeckteSchiffe,
-                   String siegerLaendercode, int unbekannteSchiffe, long computerWartezeitMillis, Schussansicht letzterSchuss,
-                   List<Wiedergabeansicht> wiedergabeTreffer)
+    public record Gefecht(String nation, List<Feldzustand> eigenesSpielfeld, List<Feldzustand> gegnerischesSpielfeld,
+                          String amZug, String sieger, boolean beendet,
+                          long zugnummer, int schuesse, int treffer, int gegnerischeSchuesse, int gegnerischeTreffer,
+                          List<Schiffsposition> eigeneFlotte, List<Schiffsposition> versenkteSchiffe,
+                          List<Schiffsposition> aufgedeckteSchiffe,
+                          String siegerLaendercode, int unbekannteSchiffe, long computerWartezeitMillis,
+                          Schussansicht letzterSchuss,
+                          List<Wiedergabeansicht> wiedergabeTreffer)
     {
     }
 
@@ -83,7 +89,8 @@ public final class SpielzustandJson
         return """
                 {%s,"phase":"SETUP","nation":"%s","own":"%s","placed":%d,"ready":%s,
                  "remainingMillis":%s,"ships":[%s],"ownFleet":[%s],"nations":[%s]}
-                """.formatted(stammdaten.toJson(), ansicht.nation(), felderAlsZeichenkette(ansicht.eigenesSpielfeld()), ansicht.eigeneFlotte().size(), ansicht.bereit(),
+                """.formatted(stammdaten.toJson(), ansicht.nation(), felderAlsZeichenkette(ansicht.eigenesSpielfeld()), ansicht.eigeneFlotte()
+                        .size(), ansicht.bereit(),
                 stammdaten.restzeitMillis(), Json.elementeToJson(ansicht.schiffe(), SpielzustandJson::aufstellungsoptionToJson),
                 Json.elementeToJson(ansicht.eigeneFlotte(), SpielzustandJson::schiffspositionToJson), Nation.nationenToJson());
     }
@@ -105,7 +112,8 @@ public final class SpielzustandJson
                 Json.elementeToJson(ansicht.versenkteSchiffe(), SpielzustandJson::schiffspositionToJson),
                 Json.elementeToJson(ansicht.aufgedeckteSchiffe(), SpielzustandJson::schiffspositionToJson),
                 textOderNull(ansicht.siegerLaendercode()), ansicht.unbekannteSchiffe(),
-                ansicht.computerWartezeitMillis(), ansicht.letzterSchuss() == null ? "null" : ansicht.letzterSchuss().toJson(),
+                ansicht.computerWartezeitMillis(), ansicht.letzterSchuss() == null ? "null" : ansicht.letzterSchuss()
+                        .toJson(),
                 Json.elementeToJson(ansicht.wiedergabeTreffer(), Wiedergabeansicht::toJson));
     }
 

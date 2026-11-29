@@ -55,7 +55,7 @@ const target = makeBoard(targetGrid, fire);
 const ownGrid = document.querySelector("#own");
 const own = makeBoard(ownGrid);
 const placementGrid = document.querySelector("#placement");
-const placement = makeBoard(placementGrid, placeSelected);
+const placement = makeBoard(placementGrid, clickPlacement);
 let game;
 let busy = false;
 let showingStart = true;
@@ -420,6 +420,29 @@ function isValidStart(cell) {
     return ship?.[vertical ? "vertical" : "horizontal"][cell] === "1";
 }
 
+function clickPlacement(cell) {
+    if (!canEditPlacement()) return;
+    if (selectedShip !== undefined) {
+        placeSelected(cell);
+        return;
+    }
+    const ship = game.ownFleet.find(({type, start, direction}) => {
+        const step = direction === "VERTICAL" ? size : 1;
+        return Array.from({length: type.length}, (_, offset) => start + offset * step).includes(cell);
+    });
+    if (!ship) return;
+    // ownFleet enthält platzierte Schiffe in derselben Reihenfolge wie ships.
+    const position = game.ownFleet.indexOf(ship);
+    const index = game.ships.map((option, index) => option.placed ? index : -1)
+        .filter(index => index !== -1)[position];
+    if (index === undefined) return;
+    run(async () => {
+        game = await request("placement", "DELETE", String(index));
+        vertical = ship.direction === "VERTICAL";
+        selectedShip = index;
+    });
+}
+
 function placeSelected(cell) {
     if (!canEditPlacement() || selectedShip === undefined) return;
     if (!isValidStart(cell)) {
@@ -430,6 +453,7 @@ function placeSelected(cell) {
         const direction = vertical ? "VERTICAL" : "HORIZONTAL";
         game = await request("placement", "POST", selectedShip + " " + cell + " " + direction);
         selectedShip = undefined;
+        clearPreview();
     });
 }
 
@@ -451,14 +475,25 @@ placementGrid.addEventListener("dragover", event => {
     if (!cell) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = "move";
-    const startCell = Number(cell.dataset.cell);
+    showPlacementPreview(Number(cell.dataset.cell));
+});
+
+function showPlacementPreview(startCell) {
+    clearPreview();
     const highlight = isValidStart(startCell) ? "preview-valid" : "preview-invalid";
     const axis = vertical ? Math.floor(startCell / size) : startCell % size;
-    const length = Math.min(game.ships[draggedShip].type.length, size - axis);
+    const length = Math.min(game.ships[selectedShip].type.length, size - axis);
     for (let i = 0; i < length; i++) {
         placement[startCell + i * (vertical ? size : 1)].classList.add(highlight);
     }
+}
+
+placementGrid.addEventListener("pointermove", event => {
+    if (!canEditPlacement() || selectedShip === undefined || draggedShip !== undefined) return;
+    const cell = event.target.closest("[data-cell]");
+    if (cell) showPlacementPreview(Number(cell.dataset.cell));
 });
+placementGrid.addEventListener("pointerleave", clearPreview);
 placementGrid.addEventListener("dragleave", event => {
     if (!placementGrid.contains(event.relatedTarget)) clearPreview();
 });
@@ -682,7 +717,7 @@ function wait(milliseconds) {
 async function continueAfterShot() {
     while (!game.winner && game.turn === "COMPUTER") {
         render();
-        await wait(game.computerWaitMillis ?? 1500);
+        await wait(game.computerWaitMillis ?? 1100);
         game = await takeShot("computer");
     }
 }

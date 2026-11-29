@@ -115,8 +115,11 @@ public final class Spiel
         }
         else
         {
-            if (!gast.spielfeld.versucheFlotteZufaelligZuVervollstaendigen()) throw new IllegalStateException("Computerflotte kann nicht platziert werden");
-            computer = new ComputerZielsuche(gastgeber.nation.flotte.stream().map(Schiff::laenge).toList(), schwierigkeitsgrad);
+            if (!gast.spielfeld.versucheFlotteZufaelligZuVervollstaendigen())
+                throw new IllegalStateException("Computerflotte kann nicht platziert werden");
+            computer = new ComputerZielsuche(gastgeber.nation.flotte.stream()
+                    .map(Schiff::laenge)
+                    .toList(), schwierigkeitsgrad);
             beginneGefecht(zeitpunkt);
         }
         return true;
@@ -135,7 +138,8 @@ public final class Spiel
         if (gastgeberOhneSchiffe || gastOhneSchiffe)
         {
             beendet = true;
-            if (gastgeberOhneSchiffe != gastOhneSchiffe) sieger = gastgeberOhneSchiffe ? Spielseite.GUEST : Spielseite.HOST;
+            if (gastgeberOhneSchiffe != gastOhneSchiffe)
+                sieger = gastgeberOhneSchiffe ? Spielseite.GUEST : Spielseite.HOST;
         }
     }
 
@@ -291,7 +295,9 @@ public final class Spiel
         List<Schiffsposition> versenkteSchiffe = gegnerischesSpielfeld.versenkteFlotte();
         List<Schiffsposition> aufgedeckteSchiffe = gegnerAufdecken ? gegnerischesSpielfeld.verbleibendeFlotte() : List.of();
         int unbekannteSchiffe = gegnerAufdecken ? 0 : gegnerischesSpielfeld.anzahlPlatzierterSchiffe() - gegnerischesSpielfeld.anzahlVersenkterSchiffe();
-        List<Wiedergabeansicht> wiedergabe = beendet ? wiedergabeTreffer.stream().map(treffer -> treffer.ansichtFuer(spielseite)).toList() : List.of();
+        List<Wiedergabeansicht> wiedergabe = beendet ? wiedergabeTreffer.stream()
+                .map(treffer -> treffer.ansichtFuer(spielseite))
+                .toList() : List.of();
         return new SpielzustandJson.Gefecht(betrachter.nation.bezeichnung, betrachter.spielfeld.sichtbareFelder(true, wasserAnzeigen),
                 gegnerischesSpielfeld.sichtbareFelder(gegnerAufdecken, betrachter.wasserschussHistorie::istWasserschussGemerkt),
                 relativeSeite(zugsteuerung.getAktiveSeite(), spielseite),
@@ -308,7 +314,8 @@ public final class Spiel
                 || wasserAnzeigen.test(letzterSchuss.feld());
         Schiffsposition versenkt = letzterSchuss.versenktesSchiff();
         return new Schussansicht(letzterSchuss.nummer(), relativeSeite(letzterSchuss.schuetze(), betrachter),
-                feldAnzeigen ? letzterSchuss.feld() : null, letzterSchuss.ergebnis().name(), versenkt == null ? null : versenkt.typ());
+                feldAnzeigen ? letzterSchuss.feld() : null, letzterSchuss.ergebnis()
+                .name(), versenkt == null ? null : versenkt.typ());
     }
 
     private String relativeSeite(Spielseite spielseite, Spielseite betrachter)
@@ -335,7 +342,8 @@ public final class Spiel
      * Erfasst einen ausgewerteten Schuss für die Spielansicht und die Zielsuche. Bei einer Versenkung enthält
      * er auch Typ und Lage des versenkten Schiffs.
      */
-    private record Schuss(long nummer, Spielseite schuetze, int feld, Ergebnis ergebnis, Schiffsposition versenktesSchiff)
+    private record Schuss(long nummer, Spielseite schuetze, int feld, Ergebnis ergebnis,
+                          Schiffsposition versenktesSchiff)
     {
     }
 
