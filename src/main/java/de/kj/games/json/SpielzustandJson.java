@@ -1,18 +1,19 @@
-package de.kj.games;
+package de.kj.games.json;
+
+import de.kj.games.spiel.Nation;
+import de.kj.games.spiel.Schiffsplatzierung;
 
 import java.util.List;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
-import de.kj.games.Nation.Schiff;
-import de.kj.games.Spielfeld.Aufstellungsoption;
-import de.kj.games.Spielfeld.Feldzustand;
-import de.kj.games.Spielfeld.Schiffsposition;
+import de.kj.games.spiel.Nation.Schiff;
+import de.kj.games.spiel.Spielfeld.Aufstellungsoption;
+import de.kj.games.spiel.Spielfeld.Feldzustand;
+import de.kj.games.spiel.Spielfeld.Schiffsposition;
 
 /**
  * Formatiert die bereits gefilterte Spielansicht als JSON für die Browser-API.
  */
-final class SpielzustandJson
+public final class SpielzustandJson
 {
     private SpielzustandJson()
     {
@@ -21,10 +22,10 @@ final class SpielzustandJson
     /**
      * Enthält die Angaben, die der Browser in beiden Spielphasen erhält.
      */
-    record Stammdaten(String id, String schwierigkeitsgrad, String spielmodus, String spielername, String gegnername,
+    public record Stammdaten(String id, String schwierigkeitsgrad, String spielmodus, String spielername, String gegnername,
                       Long restzeitMillis)
     {
-        private String stammdatenAlsJson()
+        private String toJson()
         {
             return """
                     "id":"%s","difficulty":"%s","mode":"%s","playerName":%s,"opponentName":%s
@@ -35,7 +36,7 @@ final class SpielzustandJson
     /**
      * Enthält das eigene Spielfeld und die Platzierungsoptionen für die Aufstellungsphase.
      */
-    record Aufstellung(String nation, List<Feldzustand> eigenesSpielfeld, boolean bereit, List<Aufstellungsoption> schiffe,
+    public record Aufstellung(String nation, List<Feldzustand> eigenesSpielfeld, boolean bereit, List<Aufstellungsoption> schiffe,
                        List<Schiffsposition> eigeneFlotte)
     {
     }
@@ -43,7 +44,7 @@ final class SpielzustandJson
     /**
      * Enthält die sichtbaren Spielfelder, den Zug, die Schussstatistik und gegebenenfalls das Ergebnis.
      */
-    record Gefecht(String nation, List<Feldzustand> eigenesSpielfeld, List<Feldzustand> gegnerischesSpielfeld, String amZug, String sieger, boolean beendet,
+    public record Gefecht(String nation, List<Feldzustand> eigenesSpielfeld, List<Feldzustand> gegnerischesSpielfeld, String amZug, String sieger, boolean beendet,
                    long zugnummer, int schuesse, int treffer, int gegnerischeSchuesse, int gegnerischeTreffer,
                    List<Schiffsposition> eigeneFlotte, List<Schiffsposition> versenkteSchiffe, List<Schiffsposition> aufgedeckteSchiffe,
                    String siegerLaendercode, int unbekannteSchiffe, long computerWartezeitMillis, Schussansicht letzterSchuss,
@@ -54,9 +55,9 @@ final class SpielzustandJson
     /**
      * Beschreibt den letzten Schuss aus Sicht des Spielers, gegebenenfalls mit verborgenem Zielfeld.
      */
-    record Schussansicht(long nummer, String schuetze, Integer feld, String ergebnis, Schiff schiff)
+    public record Schussansicht(long nummer, String schuetze, Integer feld, String ergebnis, Schiff schiff)
     {
-        private String alsJson()
+        private String toJson()
         {
             return "{\"number\":%d,\"shooter\":\"%s\",\"cell\":%s,\"result\":\"%s\",\"ship\":%s}"
                     .formatted(nummer, schuetze, feld, ergebnis, schiff == null ? "null" : schiff.toJson());
@@ -66,9 +67,9 @@ final class SpielzustandJson
     /**
      * Beschreibt einen Treffer für die Wiedergabe aus Sicht des Spielers.
      */
-    record Wiedergabeansicht(boolean eigenesFeld, int feld, long zeitMillis, boolean versenkt)
+    public record Wiedergabeansicht(boolean eigenesFeld, int feld, long zeitMillis, boolean versenkt)
     {
-        private String alsJson()
+        private String toJson()
         {
             return "{\"own\":%s,\"cell\":%d,\"timeMillis\":%d,\"sunk\":%s}"
                     .formatted(eigenesFeld, feld, zeitMillis, versenkt);
@@ -78,35 +79,35 @@ final class SpielzustandJson
     /**
      * Serialisiert die Aufstellung mit der eigenen Flotte und den wählbaren Nationen.
      */
-    static String aufstellung(Stammdaten stammdaten, Aufstellung ansicht)
+    public static String aufstellung(Stammdaten stammdaten, Aufstellung ansicht)
     {
         return """
                 {%s,"phase":"SETUP","nation":"%s","own":"%s","placed":%d,"ready":%s,
                  "remainingMillis":%s,"ships":[%s],"ownFleet":[%s],"nations":[%s]}
-                """.formatted(stammdaten.stammdatenAlsJson(), ansicht.nation(), felderAlsZeichenkette(ansicht.eigenesSpielfeld()), ansicht.eigeneFlotte().size(), ansicht.bereit(),
-                stammdaten.restzeitMillis(), eintraegeAlsJson(ansicht.schiffe(), SpielzustandJson::aufstellungsoptionAlsJson),
-                eintraegeAlsJson(ansicht.eigeneFlotte(), SpielzustandJson::schiffspositionAlsJson), Nation.nationenAlsJson());
+                """.formatted(stammdaten.toJson(), ansicht.nation(), felderAlsZeichenkette(ansicht.eigenesSpielfeld()), ansicht.eigeneFlotte().size(), ansicht.bereit(),
+                stammdaten.restzeitMillis(), Json.elementeToJson(ansicht.schiffe(), SpielzustandJson::aufstellungsoptionToJson),
+                Json.elementeToJson(ansicht.eigeneFlotte(), SpielzustandJson::schiffspositionToJson), Nation.nationenToJson());
     }
 
     /**
      * Serialisiert die sichtbare Gefechtsansicht mit optionalem Ergebnis und Wiedergabedaten.
      */
-    static String gefecht(Stammdaten stammdaten, Gefecht ansicht)
+    public static String gefecht(Stammdaten stammdaten, Gefecht ansicht)
     {
         return """
                 {%s,"phase":"PLAY","nation":"%s","own":"%s","target":"%s","turn":"%s","winner":%s,"finished":%s,
                  "remainingMillis":%s,"turnNumber":%d,"shots":%d,"hits":%d,"opponentShots":%d,"opponentHits":%d,
                  "ownFleet":[%s],"sunk":[%s],"revealed":[%s],"winnerCountryCode":%s,"unknown":%d,
                  "computerWaitMillis":%d,"lastShot":%s,"replayHits":[%s]}
-                """.formatted(stammdaten.stammdatenAlsJson(), ansicht.nation(), felderAlsZeichenkette(ansicht.eigenesSpielfeld()), felderAlsZeichenkette(ansicht.gegnerischesSpielfeld()), ansicht.amZug(),
+                """.formatted(stammdaten.toJson(), ansicht.nation(), felderAlsZeichenkette(ansicht.eigenesSpielfeld()), felderAlsZeichenkette(ansicht.gegnerischesSpielfeld()), ansicht.amZug(),
                 textOderNull(ansicht.sieger()), ansicht.beendet(), stammdaten.restzeitMillis(), ansicht.zugnummer(),
                 ansicht.schuesse(), ansicht.treffer(), ansicht.gegnerischeSchuesse(), ansicht.gegnerischeTreffer(),
-                eintraegeAlsJson(ansicht.eigeneFlotte(), SpielzustandJson::schiffspositionAlsJson),
-                eintraegeAlsJson(ansicht.versenkteSchiffe(), SpielzustandJson::schiffspositionAlsJson),
-                eintraegeAlsJson(ansicht.aufgedeckteSchiffe(), SpielzustandJson::schiffspositionAlsJson),
+                Json.elementeToJson(ansicht.eigeneFlotte(), SpielzustandJson::schiffspositionToJson),
+                Json.elementeToJson(ansicht.versenkteSchiffe(), SpielzustandJson::schiffspositionToJson),
+                Json.elementeToJson(ansicht.aufgedeckteSchiffe(), SpielzustandJson::schiffspositionToJson),
                 textOderNull(ansicht.siegerLaendercode()), ansicht.unbekannteSchiffe(),
-                ansicht.computerWartezeitMillis(), ansicht.letzterSchuss() == null ? "null" : ansicht.letzterSchuss().alsJson(),
-                eintraegeAlsJson(ansicht.wiedergabeTreffer(), Wiedergabeansicht::alsJson));
+                ansicht.computerWartezeitMillis(), ansicht.letzterSchuss() == null ? "null" : ansicht.letzterSchuss().toJson(),
+                Json.elementeToJson(ansicht.wiedergabeTreffer(), Wiedergabeansicht::toJson));
     }
 
     /**
@@ -122,14 +123,14 @@ final class SpielzustandJson
         return darstellung.toString();
     }
 
-    private static String schiffspositionAlsJson(Schiffsposition schiff)
+    private static String schiffspositionToJson(Schiffsposition schiff)
     {
         Schiffsplatzierung platzierung = schiff.platzierung();
         return "{\"type\":%s,\"start\":%d,\"direction\":\"%s\"}"
-                .formatted(schiff.typ().toJson(), platzierung.start(), platzierung.ausrichtung());
+                .formatted(schiff.typ().toJson(), platzierung.startfeld(), platzierung.ausrichtung());
     }
 
-    private static String aufstellungsoptionAlsJson(Aufstellungsoption schiff)
+    private static String aufstellungsoptionToJson(Aufstellungsoption schiff)
     {
         return """
                 {"type":%s,"placed":%s,"horizontal":"%s","vertical":"%s"}
@@ -142,8 +143,4 @@ final class SpielzustandJson
         return wert == null ? "null" : Json.inAnfuehrungszeichen(wert);
     }
 
-    private static <T> String eintraegeAlsJson(List<T> eintraege, Function<T, String> alsJson)
-    {
-        return eintraege.stream().map(alsJson).collect(Collectors.joining(","));
-    }
 }

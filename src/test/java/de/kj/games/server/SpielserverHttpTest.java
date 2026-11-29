@@ -1,4 +1,6 @@
-package de.kj.games;
+package de.kj.games.server;
+
+import de.kj.games.spiel.Spiel;
 
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;

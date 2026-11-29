@@ -1,4 +1,4 @@
-package de.kj.games;
+package de.kj.games.spiel;
 
 import org.junit.jupiter.api.Test;
 

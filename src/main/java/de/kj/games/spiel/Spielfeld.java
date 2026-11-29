@@ -1,18 +1,18 @@
-package de.kj.games;
+package de.kj.games.spiel;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
 
-import de.kj.games.Spiel.Ausrichtung;
-import de.kj.games.Nation.Schiff;
+import de.kj.games.spiel.Spiel.Ausrichtung;
+import de.kj.games.spiel.Nation.Schiff;
 
 /**
  * Verwaltet die Schiffsaufstellung und Schussmarkierungen einer Spielseite.
  * Prüft Platzierungen, wertet Schüsse auf das Feld aus und stellt sichtbare Felder bereit.
  */
-final class Spielfeld
+public final class Spielfeld
 {
     static final int GROESSE = 10;
     private static final int FELDER = GROESSE * GROESSE;
@@ -50,7 +50,7 @@ final class Spielfeld
         Collections.shuffle(moeglichePlatzierungen, ThreadLocalRandom.current());
         for (Schiffsplatzierung platzierung : moeglichePlatzierungen)
         {
-            platziereSchiff(schiffsindex, platzierung.start(), platzierung.ausrichtung());
+            platziereSchiff(schiffsindex, platzierung.startfeld(), platzierung.ausrichtung());
             if (versucheFlotteZufaelligZuVervollstaendigen(schiffsindex + 1)) return true;
             entferneSchiff(schiffsindex);
         }
@@ -61,11 +61,11 @@ final class Spielfeld
      * Prüft die Platzierung und trägt das Schiff sowohl in der Flottenliste als auch auf allen belegten
      * Feldern ein.
      */
-    boolean platziereSchiff(int schiffsindex, int start, Ausrichtung ausrichtung)
+    boolean platziereSchiff(int schiffsindex, int startfeld, Ausrichtung ausrichtung)
     {
         if (schiffsindex < 0 || schiffsindex >= platzierteSchiffe.length || platzierteSchiffe[schiffsindex] != null) return false;
         Schiff typ = flotte.get(schiffsindex);
-        Schiffsplatzierung platzierung = new Schiffsplatzierung(start, ausrichtung, typ.laenge());
+        Schiffsplatzierung platzierung = new Schiffsplatzierung(startfeld, ausrichtung, typ.laenge());
         if (!istPlatzierungZulaessig(platzierung)) return false;
         PlatziertesSchiff schiff = new PlatziertesSchiff(typ, platzierung);
         for (int i = 0; i < typ.laenge(); i++) schiffe[platzierung.feld(i)] = schiff;
@@ -179,7 +179,7 @@ final class Spielfeld
      * Beschreibt den sichtbaren Zustand eines Spielfelds aus Sicht eines Spielers.
      * AI generated
      */
-    enum Feldzustand
+    public enum Feldzustand
     {
         UNBEKANNT('.'), SCHIFF('s'), TREFFER('t'), WASSER('w');
 
@@ -260,14 +260,14 @@ final class Spielfeld
     /**
      * Beschreibt den Typ und die Lage eines platzierten Schiffs.
      */
-    record Schiffsposition(Schiff typ, Schiffsplatzierung platzierung)
+    public record Schiffsposition(Schiff typ, Schiffsplatzierung platzierung)
     {
     }
 
     /**
      * Enthält den Aufstellungsstatus eines Schiffs und die zulässigen Startfelder je Ausrichtung.
      */
-    record Aufstellungsoption(Schiff typ, boolean platziert, String horizontal, String vertikal)
+    public record Aufstellungsoption(Schiff typ, boolean platziert, String horizontal, String vertikal)
     {
     }
 

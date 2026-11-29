@@ -1,9 +1,7 @@
-package de.kj.games;
+package de.kj.games.spiel;
 
-import java.util.BitSet;
 import java.util.random.RandomGenerator;
 
-import static de.kj.games.Spiel.GROESSE;
 
 /**
  * Verwaltet die noch erinnerten Wasserschüsse einer Spielseite. Ab einer konfigurierten Anzahl kann ein neuer
@@ -13,7 +11,7 @@ final class WasserschussHistorie
 {
     private final int garantierteGemerkteAnzahl;
     private final int vergesslichkeitsWahrscheinlichkeit;
-    private final BitSet wasserschuesse = new BitSet(GROESSE * GROESSE);
+    private final Feldmenge wasserschuesse = new Feldmenge();
 
     WasserschussHistorie(int garantierteGemerkteAnzahl, int vergesslichkeitsWahrscheinlichkeit)
     {
@@ -27,29 +25,29 @@ final class WasserschussHistorie
      */
     void fuegeHinzu(int feld, RandomGenerator zufallsgenerator)
     {
-        if (wasserschuesse.get(feld)) return;
+        if (wasserschuesse.enthaelt(feld)) return;
 
-        int gemerkteAnzahl = wasserschuesse.cardinality();
+        int gemerkteAnzahl = wasserschuesse.anzahl();
         if (gemerkteAnzahl >= garantierteGemerkteAnzahl && zufallsgenerator.nextInt(100) < vergesslichkeitsWahrscheinlichkeit)
         {
             int vergessenesFeld = wasserschuesse.stream().skip(zufallsgenerator.nextInt(gemerkteAnzahl)).findFirst().orElseThrow();
-            wasserschuesse.clear(vergessenesFeld);
+            wasserschuesse.entferne(vergessenesFeld);
         }
-        wasserschuesse.set(feld);
+        wasserschuesse.fuegeHinzu(feld);
     }
 
     boolean istWasserschussGemerkt(int feld)
     {
-        return wasserschuesse.get(feld);
+        return wasserschuesse.enthaelt(feld);
     }
 
-    boolean enthaeltWasserschuss(BitSet felder)
+    boolean enthaeltWasserschuss(Feldmenge felder)
     {
-        return wasserschuesse.intersects(felder);
+        return wasserschuesse.ueberschneidetSichMit(felder);
     }
 
-    BitSet gemerkteWasserschussFelder()
+    Feldmenge gemerkteWasserschussFelder()
     {
-        return (BitSet) wasserschuesse.clone();
+        return wasserschuesse.kopie();
     }
 }

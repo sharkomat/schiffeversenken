@@ -1,4 +1,4 @@
-package de.kj.games;
+package de.kj.games.spiel;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -7,10 +7,10 @@ import java.time.Duration;
 import java.util.List;
 import java.util.regex.Pattern;
 
-import static de.kj.games.Spiel.Ausrichtung.HORIZONTAL;
-import static de.kj.games.Spiel.Ausrichtung.VERTICAL;
-import static de.kj.games.Spiel.Spielseite.GUEST;
-import static de.kj.games.Spiel.Spielseite.HOST;
+import static de.kj.games.spiel.Spiel.Ausrichtung.HORIZONTAL;
+import static de.kj.games.spiel.Spiel.Ausrichtung.VERTICAL;
+import static de.kj.games.spiel.Spiel.Spielseite.GUEST;
+import static de.kj.games.spiel.Spiel.Spielseite.HOST;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -39,7 +39,7 @@ class SpielTest
             for (int schiffsindex = 0; schiffsindex < FLOTTE.size(); schiffsindex++)
             {
                 Schiffsplatzierung platzierung = FLOTTE.get(schiffsindex);
-                assertTrue(spiel.platziereSchiff(spielseite, schiffsindex, platzierung.start(), platzierung.ausrichtung()));
+                assertTrue(spiel.platziereSchiff(spielseite, schiffsindex, platzierung.startfeld(), platzierung.ausrichtung()));
             }
             assertTrue(spiel.starte(spielseite, 0));
         }

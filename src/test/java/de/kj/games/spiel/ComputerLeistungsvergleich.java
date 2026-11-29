@@ -1,11 +1,11 @@
-package de.kj.games;
+package de.kj.games.spiel;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.SplittableRandom;
 
-import static de.kj.games.Spiel.Ausrichtung.HORIZONTAL;
-import static de.kj.games.Spiel.Ausrichtung.VERTICAL;
+import static de.kj.games.spiel.Spiel.Ausrichtung.HORIZONTAL;
+import static de.kj.games.spiel.Spiel.Ausrichtung.VERTICAL;
 
 /**
  * Vergleicht die Schwierigkeitsstufen in simulierten Duellen mit identischen Flottenaufstellungen. Gibt Siege,

@@ -1,8 +1,8 @@
-package de.kj.games;
+package de.kj.games.spiel;
 
 import java.util.concurrent.TimeUnit;
 
-import de.kj.games.Spiel.Spielseite;
+import de.kj.games.spiel.Spiel.Spielseite;
 
 /**
  * Verwaltet die aktive Spielseite, die Zugnummer und die Fristen ab Beginn der Aufstellung.

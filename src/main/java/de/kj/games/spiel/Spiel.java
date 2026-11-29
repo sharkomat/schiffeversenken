@@ -1,4 +1,6 @@
-package de.kj.games;
+package de.kj.games.spiel;
+
+import de.kj.games.json.SpielzustandJson;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -6,19 +8,19 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntPredicate;
 import java.util.random.RandomGenerator;
 
-import de.kj.games.SpielzustandJson.Wiedergabeansicht;
-import de.kj.games.SpielzustandJson.Schussansicht;
-import de.kj.games.Nation.Schiff;
-import de.kj.games.Spielfeld.Ergebnis;
-import de.kj.games.Spielfeld.Schiffsposition;
+import de.kj.games.json.SpielzustandJson.Wiedergabeansicht;
+import de.kj.games.json.SpielzustandJson.Schussansicht;
+import de.kj.games.spiel.Nation.Schiff;
+import de.kj.games.spiel.Spielfeld.Ergebnis;
+import de.kj.games.spiel.Spielfeld.Schiffsposition;
 
 /**
  * Verwaltet den Zustand einer Einzel- oder Mehrspielerpartie von der Flottenaufstellung bis zum Ergebnis.
  * Wendet die Spielregeln an und stellt den für den jeweiligen Spieler sichtbaren Zustand bereit.
  */
-final class Spiel
+public final class Spiel
 {
-    static final int GROESSE = Spielfeld.GROESSE;
+    public static final int GROESSE = Spielfeld.GROESSE;
     private static final int FELDER = GROESSE * GROESSE;
     private final Schwierigkeitsgrad schwierigkeitsgrad;
     private final Spieler gastgeber;
@@ -33,12 +35,12 @@ final class Spiel
     private final List<WiedergabeTreffer> wiedergabeTreffer = new ArrayList<>();
     private long schussnummer;
 
-    Spiel(Schwierigkeitsgrad stufe)
+    public Spiel(Schwierigkeitsgrad stufe)
     {
         this(stufe, "", null, 0);
     }
 
-    Spiel(Schwierigkeitsgrad stufe, String gastgebername, String gastname, long zeitpunkt)
+    public Spiel(Schwierigkeitsgrad stufe, String gastgebername, String gastname, long zeitpunkt)
     {
         this.schwierigkeitsgrad = stufe;
         this.mehrspieler = gastname != null;
@@ -47,7 +49,7 @@ final class Spiel
         this.zugsteuerung = new Zugsteuerung(mehrspieler, zeitpunkt);
     }
 
-    boolean istMehrspieler()
+    public boolean istMehrspieler()
     {
         return mehrspieler;
     }
@@ -61,7 +63,7 @@ final class Spiel
      * Wechselt vor der Bereitschaftsmeldung die Nation eines Spielers. Ein Wechsel erstellt ein neues Spielfeld
      * für die gewählte Flotte und verwirft die bisherige Aufstellung.
      */
-    boolean waehleNation(Spielseite spielseite, Nation nation)
+    public boolean waehleNation(Spielseite spielseite, Nation nation)
     {
         Spieler spieler = spieler(spielseite);
         if (gestartet || spieler.bereit) return false;
@@ -73,13 +75,13 @@ final class Spiel
         return true;
     }
 
-    boolean platziereSchiff(Spielseite spielseite, int schiffsindex, int feld, Ausrichtung ausrichtung)
+    public boolean platziereSchiff(Spielseite spielseite, int schiffsindex, int feld, Ausrichtung ausrichtung)
     {
         Spieler spieler = spieler(spielseite);
         return !gestartet && !spieler.bereit && spieler.spielfeld.platziereSchiff(schiffsindex, feld, ausrichtung);
     }
 
-    boolean entferneSchiff(Spielseite spielseite, int schiffsindex)
+    public boolean entferneSchiff(Spielseite spielseite, int schiffsindex)
     {
         Spieler spieler = spieler(spielseite);
         return !gestartet && !spieler.bereit && spieler.spielfeld.entferneSchiff(schiffsindex);
@@ -89,7 +91,7 @@ final class Spiel
      * Ergänzt die fehlenden Schiffe per Zufall oder ersetzt die gesamte Aufstellung. Übernimmt eine neue
      * Aufstellung nur, wenn die Flotte vollständig platziert werden kann.
      */
-    boolean stelleZufaelligAuf(Spielseite spielseite, boolean alleErsetzen)
+    public boolean stelleZufaelligAuf(Spielseite spielseite, boolean alleErsetzen)
     {
         Spieler spieler = spieler(spielseite);
         if (gestartet || spieler.bereit) return false;
@@ -103,7 +105,7 @@ final class Spiel
      * Meldet einen Spieler mit vollständiger Aufstellung als bereit. Im Mehrspielermodus beginnt das Gefecht
      * nach der Bereitschaftsmeldung beider Spieler, im Einzelspiel nach dem Aufstellen der Computerflotte.
      */
-    boolean starte(Spielseite spielseite, long zeitpunkt)
+    public boolean starte(Spielseite spielseite, long zeitpunkt)
     {
         if (gestartet) return true;
         Spieler spieler = spieler(spielseite);
@@ -115,7 +117,7 @@ final class Spiel
         }
         else
         {
-            if (!gast.spielfeld.versucheFlotteZufaelligZuVervollstaendigen()) throw new IllegalStateException("Cannot place computer fleet");
+            if (!gast.spielfeld.versucheFlotteZufaelligZuVervollstaendigen()) throw new IllegalStateException("Computerflotte kann nicht platziert werden");
             computer = new ComputerZielsuche(gastgeber.nation.flotte.stream().map(Schiff::laenge).toList(), schwierigkeitsgrad);
             beginneGefecht(zeitpunkt);
         }
@@ -143,7 +145,7 @@ final class Spiel
      * Verarbeitet abgelaufene Aufstellungs- und Zugfristen im Mehrspielermodus. Überspringt bei Bedarf mehrere
      * abgelaufene Züge in einem Aufruf.
      */
-    void verarbeiteFristen(long zeitpunkt)
+    public void verarbeiteFristen(long zeitpunkt)
     {
         if (!mehrspieler || beendet) return;
         if (!gestartet && zugsteuerung.fristAbgelaufen(zeitpunkt)) beginneGefecht(zugsteuerung.getFrist());
@@ -154,7 +156,7 @@ final class Spiel
      * Führt einen zulässigen Schuss aus und aktualisiert das Wasserschussgedächtnis. Im Mehrspielermodus muss
      * die übermittelte Zugnummer zum aktuellen Zug passen.
      */
-    boolean spielerschuss(Spielseite spielseite, int feld, long erwarteteZugnummer, long zeitpunkt)
+    public boolean spielerschuss(Spielseite spielseite, int feld, long erwarteteZugnummer, long zeitpunkt)
     {
         if (!gestartet || beendet || zugsteuerung.getAktiveSeite() != spielseite || feld < 0 || feld >= FELDER
                 || (mehrspieler && erwarteteZugnummer != zugsteuerung.getZugnummer())) return false;
@@ -170,7 +172,7 @@ final class Spiel
      * Führt den nächsten Computerschuss im Einzelspiel aus, sobald der Computer am Zug und seine Wartezeit
      * abgelaufen ist.
      */
-    boolean computerschuss(long zeitpunkt)
+    public boolean computerschuss(long zeitpunkt)
     {
         if (mehrspieler || !gestartet || beendet || zugsteuerung.getAktiveSeite() != Spielseite.GUEST
                 || computerWartezeitMillis(zeitpunkt) > 0) return false;
@@ -203,14 +205,14 @@ final class Spiel
         for (Spielseite spielseite : Spielseite.values())
         {
             List<Schiff> schiffstypen = spiel.spieler(spielseite).nation.flotte;
-            if (flotte.size() != schiffstypen.size()) throw new IllegalArgumentException("Incomplete fleet");
+            if (flotte.size() != schiffstypen.size()) throw new IllegalArgumentException("Unvollstaendige Flotte");
             for (int schiffsindex = 0; schiffsindex < flotte.size(); schiffsindex++)
             {
                 Schiffsplatzierung platzierung = flotte.get(schiffsindex);
                 if (platzierung.laenge() != schiffstypen.get(schiffsindex).laenge()
-                        || !spiel.platziereSchiff(spielseite, schiffsindex, platzierung.start(), platzierung.ausrichtung()))
+                        || !spiel.platziereSchiff(spielseite, schiffsindex, platzierung.startfeld(), platzierung.ausrichtung()))
                 {
-                    throw new IllegalArgumentException("Invalid placement for ship " + schiffsindex);
+                    throw new IllegalArgumentException("Ungueltige Platzierung fuer Schiff " + schiffsindex);
                 }
             }
             spiel.starte(spielseite, 0);
@@ -226,7 +228,7 @@ final class Spiel
         return spiel.sieger;
     }
 
-    long computerWartezeitMillis(long zeitpunkt)
+    public long computerWartezeitMillis(long zeitpunkt)
     {
         return !mehrspieler && gestartet && !beendet && zugsteuerung.getAktiveSeite() == Spielseite.GUEST
                 ? zugsteuerung.restzeitMillis(zeitpunkt) : 0;
@@ -264,7 +266,7 @@ final class Spiel
     /**
      * Stellt die sichtbaren Daten aus Sicht eines Spielers zusammen und übergibt sie zur JSON-Ausgabe.
      */
-    String spielzustand(String id, Spielseite spielseite, long zeitpunkt)
+    public String spielzustand(String id, Spielseite spielseite, long zeitpunkt)
     {
         Spieler betrachter = spieler(spielseite);
         Spieler gegner = spieler(spielseite.andereSeite());
@@ -320,7 +322,7 @@ final class Spiel
     /**
      * Unterscheidet die beiden Seiten einer Partie. Im Einzelspiel belegt der Computer den Gastplatz.
      */
-    enum Spielseite
+    public enum Spielseite
     {
         HOST,
         GUEST;
@@ -335,7 +337,7 @@ final class Spiel
      * Definiert die Ausrichtung eines Schiffs und den Schritt zwischen benachbarten Feldern im eindimensionalen
      * Spielfeld.
      */
-    enum Ausrichtung
+    public enum Ausrichtung
     {
         HORIZONTAL(1),
         VERTICAL(GROESSE);

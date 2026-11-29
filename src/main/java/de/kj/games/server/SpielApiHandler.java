@@ -1,4 +1,8 @@
-package de.kj.games;
+package de.kj.games.server;
+
+import de.kj.games.spiel.Nation;
+import de.kj.games.spiel.Schwierigkeitsgrad;
+import de.kj.games.spiel.Spiel;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -10,7 +14,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.LongSupplier;
 
-import de.kj.games.Spiel.Spielseite;
+import de.kj.games.spiel.Spiel.Spielseite;
 
 /**
  * Verarbeitet die HTTP-Spiel-API für Einzelspieler und Mehrspieler. Verwaltet Sitzungen und Lobby-Einladungen.

@@ -1,16 +1,16 @@
-package de.kj.games;
+package de.kj.games.spiel;
 
-import java.util.Arrays;
+import de.kj.games.json.Json;
+
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.stream.Collectors;
 
-import static de.kj.games.Nation.Schiffskategorie.*;
+import static de.kj.games.spiel.Nation.Schiffskategorie.*;
 
 /**
  * Definiert die spielbaren Nationen mit Anzeigename, Ländercode und Flotte.
  */
-enum Nation
+public enum Nation
 {
     DEUTSCHLAND("Deutschland", "DE",
             SCHLACHTSCHIFF.schiff("Bismarck-Klasse", 5),
@@ -69,11 +69,10 @@ enum Nation
     /**
      * Erzeugt die kommaseparierten JSON-Objekte mit ID und Anzeigename für die Nationenauswahl.
      */
-    static String nationenAlsJson()
+    public static String nationenToJson()
     {
-        return Arrays.stream(values())
-                .map(nation -> "{\"id\":\"%s\",\"label\":\"%s\"}".formatted(nation.name(), nation.bezeichnung))
-                .collect(Collectors.joining(","));
+        return Json.elementeToJson(List.of(values()),
+                nation -> "{\"id\":\"%s\",\"label\":\"%s\"}".formatted(nation.name(), nation.bezeichnung));
     }
 
     static Nation zufaelligeNation()
@@ -85,9 +84,9 @@ enum Nation
     /**
      * Beschreibt einen Eintrag im Flottenkatalog mit Anzeigename, Schiffsklasse, Länge und Kategorie.
      */
-    record Schiff(String name, String schiffsklasse, int laenge, Schiffskategorie typ)
+    public record Schiff(String name, String schiffsklasse, int laenge, Schiffskategorie typ)
     {
-        String toJson()
+        public String toJson()
         {
             return """
                     {"name":"%s","shipClass":"%s","length":%d,"image":"/ships/%s.svg"}
@@ -98,7 +97,7 @@ enum Nation
     /**
      * Definiert Schiffskategorien mit ihrem Standardnamen und der zugehörigen Grafik.
      */
-    enum Schiffskategorie
+    public enum Schiffskategorie
     {
         SCHLACHTSCHIFF("Schlachtschiff", "Schlachtschiff"),
         FREGATTE("Fregatte", "Fregatte"),

@@ -1,4 +1,4 @@
-package de.kj.games;
+package de.kj.games.server;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;

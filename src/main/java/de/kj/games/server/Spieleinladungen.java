@@ -1,4 +1,7 @@
-package de.kj.games;
+package de.kj.games.server;
+
+import de.kj.games.json.Json;
+import de.kj.games.spiel.Schwierigkeitsgrad;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -6,7 +9,6 @@ import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
 /**
  * Verwaltet offene Einladungen für Mehrspielerpartien. Einladungen können einmal angenommen werden und
@@ -19,7 +21,7 @@ final class Spieleinladungen
 
     private final Map<String, Einladung> offeneEinladungen = new LinkedHashMap<>();
     private final ScheduledExecutorService ablaufplanExecutor = Executors.newSingleThreadScheduledExecutor(
-            Thread.ofPlatform().name("game-request-expiry").daemon().factory());
+            Thread.ofPlatform().name("einladungen-ablauf").daemon().factory());
 
     /**
      * Legt eine Einladung mit öffentlicher ID und separatem Gastgeber-Token an. Plant ihre automatische
@@ -40,8 +42,7 @@ final class Spieleinladungen
     synchronized String listeEinladungenAuf(long zeitpunkt)
     {
         entferneAbgelaufeneEinladungen(zeitpunkt);
-        String einladungen = offeneEinladungen.values().stream().map(einladung -> einladung.toJson(zeitpunkt))
-                .collect(Collectors.joining(","));
+        String einladungen = Json.elementeToJson(offeneEinladungen.values(), einladung -> einladung.toJson(zeitpunkt));
         return "{\"lifetimeMillis\":%d,\"requests\":[%s]}".formatted(GUELTIGKEITSDAUER_MILLIS, einladungen);
     }
 
