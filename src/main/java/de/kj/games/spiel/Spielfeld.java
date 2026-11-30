@@ -53,7 +53,7 @@ public final class Spielfeld
         Collections.shuffle(moeglichePlatzierungen, ThreadLocalRandom.current());
         for (Schiffsplatzierung platzierung : moeglichePlatzierungen)
         {
-            platziereSchiff(schiffsindex, platzierung.startfeld(), platzierung.ausrichtung());
+            platziereSchiff(schiffsindex, new Platzierungswunsch(platzierung.startfeld(), platzierung.ausrichtung()));
             if (versucheFlotteZufaelligZuVervollstaendigen(schiffsindex + 1)) return true;
             entferneSchiff(schiffsindex);
         }
@@ -65,15 +65,14 @@ public final class Spielfeld
      * Feldern ein.
      *
      * @param schiffsindex Index des Schiffes in der Flotte
-     * @param startfeld Startfeld der Platzierung
-     * @param ausrichtung Ausrichtung des Schiffes
+     * @param platzierungswunsch Startfeld und Ausrichtung der Platzierung
      */
-    boolean platziereSchiff(int schiffsindex, int startfeld, Ausrichtung ausrichtung)
+    boolean platziereSchiff(int schiffsindex, Platzierungswunsch platzierungswunsch)
     {
         if (schiffsindex < 0 || schiffsindex >= platzierteSchiffe.length || platzierteSchiffe[schiffsindex] != null)
             return false;
         Schiff typ = flotte.get(schiffsindex);
-        Schiffsplatzierung platzierung = new Schiffsplatzierung(startfeld, ausrichtung, typ.laenge());
+        Schiffsplatzierung platzierung = new Schiffsplatzierung(platzierungswunsch.startfeld(), platzierungswunsch.ausrichtung(), typ.laenge());
         if (!istPlatzierungZulaessig(platzierung)) return false;
         PlatziertesSchiff schiff = new PlatziertesSchiff(typ, platzierung);
         for (int i = 0; i < typ.laenge(); i++) schiffe[platzierung.feld(i)] = schiff;

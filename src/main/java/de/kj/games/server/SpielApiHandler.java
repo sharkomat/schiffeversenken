@@ -2,6 +2,7 @@ package de.kj.games.server;
 
 import de.kj.games.spiel.Ausrichtung;
 import de.kj.games.spiel.Nation;
+import de.kj.games.spiel.Platzierungswunsch;
 import de.kj.games.spiel.Schwierigkeitsgrad;
 import de.kj.games.spiel.Spiel;
 import com.sun.net.httpserver.HttpExchange;
@@ -75,7 +76,7 @@ final class SpielApiHandler implements HttpHandler
                 sendeJson(anfrage, 404, "{\"error\":\"Partie nicht gefunden.\"}");
                 return;
             }
-            verarbeiteSpielaktion(anfrage, methode + " " + pfad, sitzung, sitzungId);
+            verarbeiteSpielaktion(anfrage, methode + " " + pfad, sitzung);
         }
     }
 
@@ -84,7 +85,7 @@ final class SpielApiHandler implements HttpHandler
         Sitzung sitzung = sitzungen.get(sitzungsId);
         if (sitzung != null && sitzung.spiel().istMehrspieler())
         {
-            sendeJson(anfrage, 200, sitzung.spielzustand(sitzungsId, nanoZeit.getAsLong()));
+            sendeJson(anfrage, 200, sitzung.spielzustand(nanoZeit.getAsLong()));
         }
         else
         {
@@ -111,33 +112,33 @@ final class SpielApiHandler implements HttpHandler
         }
         sitzungen.remove(vorherigeSitzungsId);
         String sitzungsId = UUID.randomUUID().toString();
-        Sitzung sitzung = new Sitzung(new Spiel(schwierigkeitsgrad), Spielseite.HOST);
+        Sitzung sitzung = new Sitzung(new Spiel(schwierigkeitsgrad), Spielseite.HOST, sitzungsId);
         sitzungen.put(sitzungsId, sitzung);
-        sendeJson(anfrage, 201, sitzung.spielzustand(sitzungsId, nanoZeit.getAsLong()));
+        sendeJson(anfrage, 201, sitzung.spielzustand(nanoZeit.getAsLong()));
     }
 
     /**
      * Verarbeitet abgelaufene Fristen der zugeordneten Partie und leitet die Anfrage an die passende Spielaktion weiter.
      */
-    private void verarbeiteSpielaktion(HttpExchange anfrage, String aktionspfad, Sitzung sitzung, String sitzungsId)
+    private void verarbeiteSpielaktion(HttpExchange anfrage, String aktionspfad, Sitzung sitzung)
             throws IOException
     {
         sitzung.spiel().verarbeiteFristen(nanoZeit.getAsLong());
         switch (aktionspfad)
         {
-            case "GET /api/game" -> sendeJson(anfrage, 200, sitzung.spielzustand(sitzungsId, nanoZeit.getAsLong()));
-            case "POST /api/nation" -> waehleNation(anfrage, sitzung, sitzungsId);
-            case "POST /api/placement/random" -> stelleZufaelligAuf(anfrage, sitzung, sitzungsId);
-            case "POST /api/placement" -> platziereSchiff(anfrage, sitzung, sitzungsId);
-            case "DELETE /api/placement" -> entferneSchiff(anfrage, sitzung, sitzungsId);
-            case "POST /api/game" -> starteSpiel(anfrage, sitzung, sitzungsId);
-            case "POST /api/shot" -> spielerschuss(anfrage, sitzung, sitzungsId);
-            case "POST /api/computer" -> computerschuss(anfrage, sitzung, sitzungsId);
+            case "GET /api/game" -> sendeJson(anfrage, 200, sitzung.spielzustand(nanoZeit.getAsLong()));
+            case "POST /api/nation" -> waehleNation(anfrage, sitzung);
+            case "POST /api/placement/random" -> stelleZufaelligAuf(anfrage, sitzung);
+            case "POST /api/placement" -> platziereSchiff(anfrage, sitzung);
+            case "DELETE /api/placement" -> entferneSchiff(anfrage, sitzung);
+            case "POST /api/game" -> starteSpiel(anfrage, sitzung);
+            case "POST /api/shot" -> spielerschuss(anfrage, sitzung);
+            case "POST /api/computer" -> computerschuss(anfrage, sitzung);
             default -> sendeJson(anfrage, 404, "{\"error\":\"Unbekannte Anfrage.\"}");
         }
     }
 
-    private void waehleNation(HttpExchange anfrage, Sitzung sitzung, String sitzungsId) throws IOException
+    private void waehleNation(HttpExchange anfrage, Sitzung sitzung) throws IOException
     {
         String auswahl = anfrageinhalt(anfrage, 32);
         Nation nation;
@@ -152,10 +153,10 @@ final class SpielApiHandler implements HttpHandler
         }
         Spiel spiel = sitzung.spiel();
         spiel.verarbeiteFristen(nanoZeit.getAsLong());
-        aktualisiere(anfrage, sitzung, sitzungsId, spiel.waehleNation(sitzung.spielseite(), nation), "Die Platzierung ist abgeschlossen.");
+        aktualisiere(anfrage, sitzung, spiel.waehleNation(sitzung.spielseite(), nation), "Die Platzierung ist abgeschlossen.");
     }
 
-    private void stelleZufaelligAuf(HttpExchange anfrage, Sitzung sitzung, String sitzungsId) throws IOException
+    private void stelleZufaelligAuf(HttpExchange anfrage, Sitzung sitzung) throws IOException
     {
         String modus = anfrageinhalt(anfrage, 16);
         if (!modus.equals("ALL") && !modus.equals("REMAINING"))
@@ -165,14 +166,14 @@ final class SpielApiHandler implements HttpHandler
         }
         Spiel spiel = sitzung.spiel();
         spiel.verarbeiteFristen(nanoZeit.getAsLong());
-        aktualisiere(anfrage, sitzung, sitzungsId, spiel.stelleZufaelligAuf(sitzung.spielseite(), modus.equals("ALL")),
+        aktualisiere(anfrage, sitzung, spiel.stelleZufaelligAuf(sitzung.spielseite(), modus.equals("ALL")),
                 "Zufallsplatzierung nicht möglich. Entfernen Sie ein Schiff oder losen Sie die ganze Flotte neu aus.");
     }
 
     /**
      * Liest Schiff, Startfeld und Ausrichtung aus der Anfrage und prüft die Platzierung nach Aktualisierung der Frist.
      */
-    private void platziereSchiff(HttpExchange anfrage, Sitzung sitzung, String sitzungsId) throws IOException
+    private void platziereSchiff(HttpExchange anfrage, Sitzung sitzung) throws IOException
     {
         String platzierung = anfrageinhalt(anfrage, 32);
         if (!platzierung.matches("[0-4] [0-9]{1,2} (HORIZONTAL|VERTICAL)"))
@@ -183,12 +184,12 @@ final class SpielApiHandler implements HttpHandler
         String[] teile = platzierung.split(" ");
         Spiel spiel = sitzung.spiel();
         spiel.verarbeiteFristen(nanoZeit.getAsLong());
-        boolean platziert = spiel.platziereSchiff(sitzung.spielseite(), Integer.parseInt(teile[0]), Integer.parseInt(teile[1]),
-                Ausrichtung.valueOf(teile[2]));
-        aktualisiere(anfrage, sitzung, sitzungsId, platziert, "Dieses Schiff kann dort nicht platziert werden.");
+        boolean platziert = spiel.platziereSchiff(sitzung.spielseite(), Integer.parseInt(teile[0]),
+                new Platzierungswunsch(Integer.parseInt(teile[1]), Ausrichtung.valueOf(teile[2])));
+        aktualisiere(anfrage, sitzung, platziert, "Dieses Schiff kann dort nicht platziert werden.");
     }
 
-    private void entferneSchiff(HttpExchange anfrage, Sitzung sitzung, String sitzungsId) throws IOException
+    private void entferneSchiff(HttpExchange anfrage, Sitzung sitzung) throws IOException
     {
         String schiffsindex = anfrageinhalt(anfrage, 2);
         if (!schiffsindex.matches("[0-4]"))
@@ -198,22 +199,22 @@ final class SpielApiHandler implements HttpHandler
         }
         Spiel spiel = sitzung.spiel();
         spiel.verarbeiteFristen(nanoZeit.getAsLong());
-        aktualisiere(anfrage, sitzung, sitzungsId, spiel.entferneSchiff(sitzung.spielseite(), Integer.parseInt(schiffsindex)),
+        aktualisiere(anfrage, sitzung, spiel.entferneSchiff(sitzung.spielseite(), Integer.parseInt(schiffsindex)),
                 "Dieses Schiff kann nicht entfernt werden.");
     }
 
-    private void starteSpiel(HttpExchange anfrage, Sitzung sitzung, String sitzungsId) throws IOException
+    private void starteSpiel(HttpExchange anfrage, Sitzung sitzung) throws IOException
     {
         long zeitpunkt = nanoZeit.getAsLong();
         Spiel spiel = sitzung.spiel();
         spiel.verarbeiteFristen(zeitpunkt);
-        aktualisiere(anfrage, sitzung, sitzungsId, spiel.starte(sitzung.spielseite(), zeitpunkt), "Platzieren Sie zuerst alle fünf Schiffe.");
+        aktualisiere(anfrage, sitzung, spiel.starte(sitzung.spielseite(), zeitpunkt), "Platzieren Sie zuerst alle fünf Schiffe.");
     }
 
     /**
      * Liest das Zielfeld und im Mehrspielermodus die erwartete Zugnummer. Aktualisiert die Frist vor dem Schuss.
      */
-    private void spielerschuss(HttpExchange anfrage, Sitzung sitzung, String sitzungsId) throws IOException
+    private void spielerschuss(HttpExchange anfrage, Sitzung sitzung) throws IOException
     {
         Spiel spiel = sitzung.spiel();
         String schuss = anfrageinhalt(anfrage, 24);
@@ -227,20 +228,20 @@ final class SpielApiHandler implements HttpHandler
         long erwarteteZugnummer = spiel.istMehrspieler() ? Long.parseLong(teile[1]) : 0;
         long zeitpunkt = nanoZeit.getAsLong();
         spiel.verarbeiteFristen(zeitpunkt);
-        aktualisiere(anfrage, sitzung, sitzungsId, spiel.spielerschuss(sitzung.spielseite(), Integer.parseInt(teile[0]), erwarteteZugnummer, zeitpunkt),
+        aktualisiere(anfrage, sitzung, spiel.spielerschuss(sitzung.spielseite(), Integer.parseInt(teile[0]), erwarteteZugnummer, zeitpunkt),
                 "Sie sind gerade nicht am Zug oder die Schusszeit ist abgelaufen.");
     }
 
     /**
      * Fordert einen Computerschuss an und unterscheidet bei Ablehnung zwischen Wartezeit und falschem Zug.
      */
-    private void computerschuss(HttpExchange anfrage, Sitzung sitzung, String sitzungsId) throws IOException
+    private void computerschuss(HttpExchange anfrage, Sitzung sitzung) throws IOException
     {
         long zeitpunkt = nanoZeit.getAsLong();
         Spiel spiel = sitzung.spiel();
         if (spiel.computerschuss(zeitpunkt))
         {
-            sendeJson(anfrage, 200, sitzung.spielzustand(sitzungsId, nanoZeit.getAsLong()));
+            sendeJson(anfrage, 200, sitzung.spielzustand(nanoZeit.getAsLong()));
         }
         else
         {
@@ -310,10 +311,10 @@ final class SpielApiHandler implements HttpHandler
         }
         Spiel spiel = new Spiel(einladung.schwierigkeitsgrad(), einladung.gastgeberName(), name, zeitpunkt);
         String gastSitzungsId = UUID.randomUUID().toString();
-        sitzungen.put(einladung.gastgeberToken(), new Sitzung(spiel, Spielseite.HOST));
-        Sitzung gast = new Sitzung(spiel, Spielseite.GUEST);
+        sitzungen.put(einladung.gastgeberToken(), new Sitzung(spiel, Spielseite.HOST, einladung.gastgeberToken()));
+        Sitzung gast = new Sitzung(spiel, Spielseite.GUEST, gastSitzungsId);
         sitzungen.put(gastSitzungsId, gast);
-        sendeJson(anfrage, 201, gast.spielzustand(gastSitzungsId, nanoZeit.getAsLong()));
+        sendeJson(anfrage, 201, gast.spielzustand(nanoZeit.getAsLong()));
     }
 
     private static boolean istGueltigerName(String name)
@@ -324,12 +325,12 @@ final class SpielApiHandler implements HttpHandler
     /**
      * Verknüpft eine HTTP-Sitzung mit einer Partie und dem Sitz des zugehörigen Spielers.
      */
-    private record Sitzung(Spiel spiel, Spielseite spielseite)
+    private record Sitzung(Spiel spiel, Spielseite spielseite, String sitzungsId)
     {
         /**
          * Verarbeitet abgelaufene Fristen und erzeugt den Spielzustand aus Sicht dieser Sitzung.
          */
-        private String spielzustand(String sitzungsId, long zeitpunkt)
+        private String spielzustand(long zeitpunkt)
         {
             spiel.verarbeiteFristen(zeitpunkt);
             return spiel.spielzustand(sitzungsId, spielseite, zeitpunkt);
@@ -341,12 +342,12 @@ final class SpielApiHandler implements HttpHandler
         return new String(anfrage.getRequestBody().readNBytes(grenze), StandardCharsets.UTF_8);
     }
 
-    private void aktualisiere(HttpExchange anfrage, Sitzung sitzung, String sitzungsId, boolean erfolg, String fehler)
+    private void aktualisiere(HttpExchange anfrage, Sitzung sitzung, boolean erfolg, String fehler)
             throws IOException
     {
         if (erfolg)
         {
-            sendeJson(anfrage, 200, sitzung.spielzustand(sitzungsId, nanoZeit.getAsLong()));
+            sendeJson(anfrage, 200, sitzung.spielzustand(nanoZeit.getAsLong()));
         }
         else
         {

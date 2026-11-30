@@ -94,13 +94,12 @@ public final class Spiel
      *
      * @param spielseite Seite des Spielers
      * @param schiffsindex Index des Schiffes in der Flotte
-     * @param feld Startfeld
-     * @param ausrichtung Ausrichtung des Schiffes
+     * @param platzierungswunsch Startfeld und Ausrichtung der Platzierung
      */
-    public boolean platziereSchiff(Spielseite spielseite, int schiffsindex, int feld, Ausrichtung ausrichtung)
+    public boolean platziereSchiff(Spielseite spielseite, int schiffsindex, Platzierungswunsch platzierungswunsch)
     {
         Spieler spieler = spieler(spielseite);
-        return !gestartet && !spieler.bereit && spieler.spielfeld.platziereSchiff(schiffsindex, feld, ausrichtung);
+        return !gestartet && !spieler.bereit && spieler.spielfeld.platziereSchiff(schiffsindex, platzierungswunsch);
     }
 
     /**
@@ -263,7 +262,8 @@ public final class Spiel
             {
                 Schiffsplatzierung platzierung = flotte.get(schiffsindex);
                 if (platzierung.laenge() != schiffstypen.get(schiffsindex).laenge()
-                        || !spiel.platziereSchiff(spielseite, schiffsindex, platzierung.startfeld(), platzierung.ausrichtung()))
+                        || !spiel.platziereSchiff(spielseite, schiffsindex,
+                                new Platzierungswunsch(platzierung.startfeld(), platzierung.ausrichtung())))
                 {
                     throw new IllegalArgumentException("Ungueltige Platzierung fuer Schiff " + schiffsindex);
                 }

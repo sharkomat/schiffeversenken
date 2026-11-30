@@ -39,7 +39,8 @@ class SpielTest
             for (int schiffsindex = 0; schiffsindex < FLOTTE.size(); schiffsindex++)
             {
                 Schiffsplatzierung platzierung = FLOTTE.get(schiffsindex);
-                assertTrue(spiel.platziereSchiff(spielseite, schiffsindex, platzierung.startfeld(), platzierung.ausrichtung()));
+                assertTrue(spiel.platziereSchiff(spielseite, schiffsindex,
+                        new Platzierungswunsch(platzierung.startfeld(), platzierung.ausrichtung())));
             }
             assertTrue(spiel.starte(spielseite, 0));
         }
@@ -87,8 +88,8 @@ class SpielTest
     {
         long beginnDerAufstellung = Duration.ofSeconds(10).toNanos();
         var aufstellung = new Spiel(Schwierigkeitsgrad.MITTEL, "Gastgeber", "Gast", beginnDerAufstellung);
-        assertTrue(aufstellung.platziereSchiff(HOST, 0, 11, HORIZONTAL));
-        assertTrue(aufstellung.platziereSchiff(GUEST, 0, 21, HORIZONTAL));
+        assertTrue(aufstellung.platziereSchiff(HOST, 0, new Platzierungswunsch(11, HORIZONTAL)));
+        assertTrue(aufstellung.platziereSchiff(GUEST, 0, new Platzierungswunsch(21, HORIZONTAL)));
 
         long kurzVorAblauf = Duration.ofMillis(69_999).toNanos();
         aufstellung.verarbeiteFristen(kurzVorAblauf);
@@ -109,7 +110,7 @@ class SpielTest
     void beiFristablaufGewinntDieEinzigeSeiteMitEinemPlatziertenSchiff()
     {
         var aufstellung = new Spiel(Schwierigkeitsgrad.MITTEL, "Gastgeber", "Gast", 0);
-        assertTrue(aufstellung.platziereSchiff(GUEST, 0, 21, HORIZONTAL));
+        assertTrue(aufstellung.platziereSchiff(GUEST, 0, new Platzierungswunsch(21, HORIZONTAL)));
 
         long aufstellungsfrist = Duration.ofSeconds(60).toNanos();
         aufstellung.verarbeiteFristen(aufstellungsfrist);
@@ -123,8 +124,8 @@ class SpielTest
     void aufstellungZeigtNurEigeneSchiffe()
     {
         var aufstellung = new Spiel(Schwierigkeitsgrad.MITTEL, "Gastgeber", "Gast", 0);
-        assertTrue(aufstellung.platziereSchiff(HOST, 0, 11, HORIZONTAL));
-        assertTrue(aufstellung.platziereSchiff(GUEST, 0, 21, HORIZONTAL));
+        assertTrue(aufstellung.platziereSchiff(HOST, 0, new Platzierungswunsch(11, HORIZONTAL)));
+        assertTrue(aufstellung.platziereSchiff(GUEST, 0, new Platzierungswunsch(21, HORIZONTAL)));
 
         String gastgeberAnsicht = aufstellung.spielzustand("host", HOST, 0);
         assertEquals("SETUP", zeichenkettenfeld(gastgeberAnsicht, "phase"));
@@ -182,15 +183,15 @@ class SpielTest
     void schiffeDuerfenSichNichtUeberlappenUndEntfernenGibtFelderFrei()
     {
         var aufstellung = new Spiel(Schwierigkeitsgrad.MITTEL, "Gastgeber", "Gast", 0);
-        assertTrue(aufstellung.platziereSchiff(HOST, 0, 11, HORIZONTAL));
-        assertFalse(aufstellung.platziereSchiff(HOST, 1, 15, HORIZONTAL));
+        assertTrue(aufstellung.platziereSchiff(HOST, 0, new Platzierungswunsch(11, HORIZONTAL)));
+        assertFalse(aufstellung.platziereSchiff(HOST, 1, new Platzierungswunsch(15, HORIZONTAL)));
 
         String nachAbweisung = aufstellung.spielzustand("host", HOST, 0);
         assertTrue(nachAbweisung.contains("\"placed\":1"));
         assertEquals('.', zeichenkettenfeld(nachAbweisung, "own").charAt(16));
 
         assertTrue(aufstellung.entferneSchiff(HOST, 0));
-        assertTrue(aufstellung.platziereSchiff(HOST, 1, 15, HORIZONTAL));
+        assertTrue(aufstellung.platziereSchiff(HOST, 1, new Platzierungswunsch(15, HORIZONTAL)));
         String nachEntfernen = aufstellung.spielzustand("host", HOST, 0);
         assertTrue(nachEntfernen.contains("\"placed\":1"));
         assertEquals('.', zeichenkettenfeld(nachEntfernen, "own").charAt(11));
