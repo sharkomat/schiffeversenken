@@ -242,13 +242,13 @@ class SpielserverHttpTest
                 .timeout(Duration.ofSeconds(5));
     }
 
-    private HttpResponse<String> sendeAnfrage(String methode, String pfad, String id, String inhalt)
+    private HttpResponse<String> sendeAnfrage(String methode, String pfad, String sitzungsId, String inhalt)
             throws IOException, InterruptedException
     {
         var anfrageBuilder = erstelleAnfrage(pfad);
-        if (id != null)
+        if (sitzungsId != null)
         {
-            anfrageBuilder.header("X-Game-Id", id);
+            anfrageBuilder.header("X-Game-Id", sitzungsId);
         }
         var inhaltSender = inhalt == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(inhalt);
         return client.send(anfrageBuilder.method(methode, inhaltSender).build(), HttpResponse.BodyHandlers.ofString());
@@ -261,22 +261,22 @@ class SpielserverHttpTest
         return zeichenkettenfeld(aufstellung.body(), "id");
     }
 
-    private void platziereFlotte(String id) throws IOException, InterruptedException
+    private void platziereFlotte(String sitzungsId) throws IOException, InterruptedException
     {
         for (String platzierung : FLOTTE)
         {
-            pruefeErfolgreicheAntwort(sendeAnfrage("POST", "/api/placement", id, platzierung));
+            pruefeErfolgreicheAntwort(sendeAnfrage("POST", "/api/placement", sitzungsId, platzierung));
         }
     }
 
     /**
      * Sucht in der ersten Reihe nach einem Wasserschuss. Wegen der Abstandsregeln kann keine Flotte die Reihe ganz füllen.
      */
-    private String schiesseBisWasser(String id) throws IOException, InterruptedException
+    private String schiesseBisWasser(String sitzungsId) throws IOException, InterruptedException
     {
         for (int feld = 0; feld < Spielfeld.GROESSE; feld++)
         {
-            String zustand = pruefeErfolgreicheAntwort(sendeAnfrage("POST", "/api/shot", id, Integer.toString(feld)));
+            String zustand = pruefeErfolgreicheAntwort(sendeAnfrage("POST", "/api/shot", sitzungsId, Integer.toString(feld)));
             if (zeichenkettenfeld(zustand, "result").equals("WATER"))
             {
                 return zustand;

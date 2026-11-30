@@ -40,7 +40,7 @@ final class ComputerZielsuche
     {
         this.schwierigkeitsgrad = schwierigkeitsgrad;
         verbleibendeSchiffe = new Schiffsbestand(schiffslaengen);
-        wasserschussHistorie = new WasserschussHistorie(schwierigkeitsgrad.computerGarantierteWasserschuesse, schwierigkeitsgrad.computerVergesslichkeitProzent);
+        wasserschussHistorie = new WasserschussHistorie(schwierigkeitsgrad.computerVergesslichkeitsregel);
         if (schwierigkeitsgrad != Schwierigkeitsgrad.SCHWER) return;
         for (int laenge : schiffslaengen.stream().distinct().toList())
         {
@@ -60,14 +60,14 @@ final class ComputerZielsuche
      * Speichert das Schussergebnis und aktualisiert die Treffer auf nicht versenkten Schiffen. Auf Schwer wird bei einer Versenkung
      * die tatsächliche Lage des Schiffs für die weitere Zielsuche gespeichert.
      *
-     * @param feld betroffenes Feld
-     * @param istTreffer ob der Schuss ein Treffer war
-     * @param platzierungVersenktesSchiff Platzierung des versenkten Schiffes oder {@code null}
+     * @param ergebnis Feld und Wirkung des Schusses
      * @param zufallsgenerator Zufallsquelle für die Auswahl
      */
-    void schussergebnisMerken(int feld, boolean istTreffer, Schiffsplatzierung platzierungVersenktesSchiff, RandomGenerator zufallsgenerator)
+    void schussergebnisMerken(Schussergebnis ergebnis, RandomGenerator zufallsgenerator)
     {
-        if (!istTreffer)
+        int feld = ergebnis.feld();
+        Schiffsplatzierung platzierungVersenktesSchiff = ergebnis.platzierungVersenktesSchiff();
+        if (!ergebnis.istTreffer())
         {
             wasserschussHistorie.fuegeHinzu(feld, zufallsgenerator);
             return;

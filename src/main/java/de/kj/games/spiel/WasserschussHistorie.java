@@ -4,24 +4,19 @@ import java.util.random.RandomGenerator;
 
 
 /**
- * Verwaltet die noch erinnerten Wasserschüsse einer Spielseite. Ab einer konfigurierten Anzahl kann ein neuer
- * Wasserschuss einen zufällig ausgewählten Eintrag verdrängen.
+ * Verwaltet bekannte Wasserschüsse und wendet beim Hinzufügen die konfigurierte Vergesslichkeitsregel an.
  */
 final class WasserschussHistorie
 {
-    private final int garantierteGemerkteAnzahl;
-    private final int vergesslichkeitsWahrscheinlichkeit;
+    private final Vergesslichkeitsregel vergesslichkeitsregel;
     private final Feldmenge wasserschuesse = new Feldmenge();
 
     /**
-     *
-     * @param garantierteGemerkteAnzahl Anzahl garantiert gemerkter Wasserschüsse
-     * @param vergesslichkeitsWahrscheinlichkeit Wahrscheinlichkeit für das Vergessen in Prozent
+     * @param vergesslichkeitsregel Regel zur Berechnung der Vergesslichkeitsrate
      */
-    WasserschussHistorie(int garantierteGemerkteAnzahl, int vergesslichkeitsWahrscheinlichkeit)
+    WasserschussHistorie(Vergesslichkeitsregel vergesslichkeitsregel)
     {
-        this.garantierteGemerkteAnzahl = garantierteGemerkteAnzahl;
-        this.vergesslichkeitsWahrscheinlichkeit = vergesslichkeitsWahrscheinlichkeit;
+        this.vergesslichkeitsregel = vergesslichkeitsregel;
     }
 
     /**
@@ -35,16 +30,30 @@ final class WasserschussHistorie
     {
         if (wasserschuesse.enthaelt(feld)) return;
 
-        int gemerkteAnzahl = wasserschuesse.anzahl();
-        if (gemerkteAnzahl >= garantierteGemerkteAnzahl && zufallsgenerator.nextInt(100) < vergesslichkeitsWahrscheinlichkeit)
+        vergissWasserfelder(zufallsgenerator);
+        wasserschuesse.fuegeHinzu(feld);
+    }
+
+    /**
+     * Prüft zufällig ausgewählte frühere Felder unabhängig mit höchstens 80 Prozent pro Feld.
+     *
+     * @param zufallsgenerator Zufallsquelle für Feldauswahl und Vergessen
+     */
+    private void vergissWasserfelder(RandomGenerator zufallsgenerator)
+    {
+        double verbleibendeRate = vergesslichkeitsregel.rate(wasserschuesse.anzahl());
+        Feldmenge kandidaten = wasserschuesse.kopie();
+        while (verbleibendeRate > 0 && !kandidaten.istLeer())
         {
-            int vergessenesFeld = wasserschuesse.stream()
-                    .skip(zufallsgenerator.nextInt(gemerkteAnzahl))
+            int feld = kandidaten.stream()
+                    .skip(zufallsgenerator.nextInt(kandidaten.anzahl()))
                     .findFirst()
                     .orElseThrow();
-            wasserschuesse.entferne(vergessenesFeld);
+            kandidaten.entferne(feld);
+            double wahrscheinlichkeit = Math.min(80, verbleibendeRate);
+            if (zufallsgenerator.nextDouble(100) < wahrscheinlichkeit) wasserschuesse.entferne(feld);
+            verbleibendeRate -= wahrscheinlichkeit;
         }
-        wasserschuesse.fuegeHinzu(feld);
     }
 
     /**

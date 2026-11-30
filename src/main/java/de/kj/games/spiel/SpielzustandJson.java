@@ -20,8 +20,15 @@ public final class SpielzustandJson
 
     /**
      * Enthält die Angaben, die der Browser in beiden Spielphasen erhält.
+     *
+     * @param sitzungsId Sitzungskennung des Betrachters
+     * @param schwierigkeitsgrad Bezeichnung der Schwierigkeitsstufe
+     * @param spielmodus Spielmodus der Partie
+     * @param spielername Name des Betrachters
+     * @param gegnername Name des Gegners
+     * @param restzeitMillis verbleibende Frist in Millisekunden oder {@code null}
      */
-    public record Stammdaten(String id, String schwierigkeitsgrad, String spielmodus, String spielername,
+    public record Stammdaten(String sitzungsId, String schwierigkeitsgrad, String spielmodus, String spielername,
                              String gegnername,
                              Long restzeitMillis)
     {
@@ -29,13 +36,19 @@ public final class SpielzustandJson
         {
             return """
                     "id":"%s","difficulty":"%s","mode":"%s","playerName":%s,"opponentName":%s
-                    """.formatted(id, schwierigkeitsgrad, spielmodus, Json.inAnfuehrungszeichen(spielername), Json.inAnfuehrungszeichen(gegnername))
+                    """.formatted(sitzungsId, schwierigkeitsgrad, spielmodus, Json.inAnfuehrungszeichen(spielername), Json.inAnfuehrungszeichen(gegnername))
                     .stripTrailing();
         }
     }
 
     /**
      * Enthält das eigene Spielfeld und die Platzierungsoptionen für die Aufstellungsphase.
+     *
+     * @param nation Kennung der gewählten Nation
+     * @param eigenesSpielfeld sichtbare Zustände des eigenen Spielfelds
+     * @param bereit ob der Spieler bereit ist
+     * @param schiffe Schiffe mit Platzierungsstatus und möglichen Startfeldern
+     * @param eigeneFlotte Positionen der platzierten eigenen Schiffe
      */
     public record Aufstellung(String nation, List<Feldzustand> eigenesSpielfeld, boolean bereit,
                               List<Aufstellungsoption> schiffe,
@@ -45,6 +58,26 @@ public final class SpielzustandJson
 
     /**
      * Enthält die sichtbaren Spielfelder, den Zug, die Schussstatistik und gegebenenfalls das Ergebnis.
+     *
+     * @param nation Bezeichnung der Nation des Betrachters
+     * @param eigenesSpielfeld sichtbare Zustände des eigenen Spielfelds
+     * @param gegnerischesSpielfeld sichtbare Zustände des gegnerischen Spielfelds
+     * @param amZug aktive Seite aus Sicht des Betrachters
+     * @param sieger siegreiche Seite aus Sicht des Betrachters oder {@code null}
+     * @param beendet ob die Partie beendet ist
+     * @param zugnummer Nummer des aktuellen Zuges
+     * @param schuesse Anzahl der Schüsse des Betrachters
+     * @param treffer Anzahl der Treffer des Betrachters
+     * @param gegnerischeSchuesse Anzahl der gegnerischen Schüsse
+     * @param gegnerischeTreffer Anzahl der gegnerischen Treffer
+     * @param eigeneFlotte Positionen der eigenen Schiffe
+     * @param versenkteSchiffe Positionen der versenkten gegnerischen Schiffe
+     * @param aufgedeckteSchiffe nach Spielende aufgedeckte gegnerische Schiffe
+     * @param siegerLaendercode Ländercode des Siegers oder {@code null}
+     * @param unbekannteSchiffe Anzahl noch unbekannter gegnerischer Schiffe
+     * @param computerWartezeitMillis verbleibende Wartezeit des Computers in Millisekunden
+     * @param letzterSchuss letzter sichtbarer Schuss oder {@code null}
+     * @param wiedergabeTreffer Treffer für die Wiedergabe nach Spielende
      */
     public record Gefecht(String nation, List<Feldzustand> eigenesSpielfeld, List<Feldzustand> gegnerischesSpielfeld,
                           String amZug, String sieger, boolean beendet,
@@ -59,6 +92,12 @@ public final class SpielzustandJson
 
     /**
      * Beschreibt den letzten Schuss aus Sicht des Spielers, gegebenenfalls mit verborgenem Zielfeld.
+     *
+     * @param nummer fortlaufende Nummer des Schusses
+     * @param schuetze Seite des Schützen aus Sicht des Betrachters
+     * @param feld Zielfeld oder {@code null}, wenn es verborgen ist
+     * @param ergebnis Ergebnis des Schusses
+     * @param schiff Typ des versenkten Schiffes oder {@code null}
      */
     public record Schussansicht(long nummer, String schuetze, Integer feld, String ergebnis, Schiff schiff)
     {
@@ -71,6 +110,11 @@ public final class SpielzustandJson
 
     /**
      * Beschreibt einen Treffer für die Wiedergabe aus Sicht des Spielers.
+     *
+     * @param eigenesFeld ob der Treffer das eigene Spielfeld betrifft
+     * @param feld getroffenes Feld
+     * @param zeitMillis Zeit seit Gefechtsbeginn in Millisekunden
+     * @param versenkt ob der Treffer ein Schiff versenkt hat
      */
     public record Wiedergabeansicht(boolean eigenesFeld, int feld, long zeitMillis, boolean versenkt)
     {

@@ -7,26 +7,37 @@ package de.kj.games.spiel;
  */
 public enum Schwierigkeitsgrad
 {
-    SEHR_LEICHT("Sehr leicht", 30, 50, 12, 83, 20),
-    LEICHT("Leicht", 25, 60, 15, 73, 16),
-    MITTEL("Mittel", 21, 65, 15, 57, 8),
-    SCHWER("Schwer", 17, 70, 15, 55, 4);
+    SEHR_LEICHT("Sehr leicht", new Vergesslichkeitsregel(30, 40, 60),
+            new Computereinstellungen(new Vergesslichkeitsregel(12, 17, 90), 20)),
+    LEICHT("Leicht", new Vergesslichkeitsregel(25, 35, 60),
+            new Computereinstellungen(new Vergesslichkeitsregel(15, 20, 73), 16)),
+    MITTEL("Mittel", new Vergesslichkeitsregel(21, 31, 60),
+            new Computereinstellungen(new Vergesslichkeitsregel(15, 20, 57), 8)),
+    SCHWER("Schwer", new Vergesslichkeitsregel(17, 27, 60),
+            new Computereinstellungen(new Vergesslichkeitsregel(15, 20, 55), 4));
 
     public final String bezeichnung;
-    final int spielerGarantierteWasserschuesse;
-    final int spielerVergesslichkeitProzent;
-    final int computerGarantierteWasserschuesse;
-    final int computerVergesslichkeitProzent;
+    final Vergesslichkeitsregel spielerVergesslichkeitsregel;
+    final Vergesslichkeitsregel computerVergesslichkeitsregel;
     final int absichtlicherWasserschussProzent;
 
-    Schwierigkeitsgrad(String bezeichnung, int spielerGarantierteWasserschuesse, int spielerVergesslichkeitProzent,
-                       int computerGarantierteWasserschuesse, int computerVergesslichkeitProzent, int absichtlicherWasserschussProzent)
+    Schwierigkeitsgrad(String bezeichnung, Vergesslichkeitsregel spielerVergesslichkeitsregel,
+                       Computereinstellungen computer)
     {
         this.bezeichnung = bezeichnung;
-        this.spielerGarantierteWasserschuesse = spielerGarantierteWasserschuesse;
-        this.spielerVergesslichkeitProzent = spielerVergesslichkeitProzent;
-        this.computerGarantierteWasserschuesse = computerGarantierteWasserschuesse;
-        this.computerVergesslichkeitProzent = computerVergesslichkeitProzent;
-        this.absichtlicherWasserschussProzent = absichtlicherWasserschussProzent;
+        this.spielerVergesslichkeitsregel = spielerVergesslichkeitsregel;
+        this.computerVergesslichkeitsregel = computer.vergesslichkeitsregel();
+        this.absichtlicherWasserschussProzent = computer.absichtlicherWasserschussProzent();
     }
+
+    /**
+     * Bündelt die Einstellungen für Gedächtnis und absichtliche Wasserschüsse des Computers.
+     *
+     * @param vergesslichkeitsregel Regel für das Wassergedächtnis
+     * @param absichtlicherWasserschussProzent Wahrscheinlichkeit eines absichtlichen Wasserschusses
+     *
+     * AI generated
+     */
+    private record Computereinstellungen(Vergesslichkeitsregel vergesslichkeitsregel,
+                                       int absichtlicherWasserschussProzent) {}
 }

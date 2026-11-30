@@ -237,7 +237,9 @@ public final class Spiel
         Schuss schuss = schiessen(schuetze, feld, zeitpunkt);
         boolean istTreffer = schuss.ergebnis() != Ergebnis.WATER;
         Schiffsposition versenkt = schuss.versenktesSchiff();
-        zielsuche.schussergebnisMerken(feld, istTreffer, versenkt == null ? null : versenkt.platzierung(), zufallsgenerator);
+        Schussergebnis ergebnis = new Schussergebnis(feld, istTreffer,
+                versenkt == null ? null : versenkt.platzierung());
+        zielsuche.schussergebnisMerken(ergebnis, zufallsgenerator);
     }
 
     /**
@@ -439,7 +441,7 @@ public final class Spiel
             this.name = name;
             this.nation = nation;
             this.spielfeld = new Spielfeld(nation.flotte);
-            this.wasserschussHistorie = new WasserschussHistorie(stufe.spielerGarantierteWasserschuesse, stufe.spielerVergesslichkeitProzent);
+            this.wasserschussHistorie = new WasserschussHistorie(stufe.spielerVergesslichkeitsregel);
         }
     }
 }
