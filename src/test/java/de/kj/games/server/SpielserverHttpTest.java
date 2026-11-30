@@ -36,6 +36,32 @@ class SpielserverHttpTest
     private HttpClient client;
     private final AtomicLong nanoTime = new AtomicLong();
 
+    /** Eine abgelaufene Partie erscheint für beide Menschen genau einmal in der Bestenliste. */
+    @Test
+    void beendetMehrspielerpartieWirdEinmalEingetragen() throws IOException, InterruptedException
+    {
+        var einladung = sendeAnfrage("POST", "/api/requests", null, "MITTEL\nKai");
+        String gastgeberId = zeichenkettenfeld(einladung.body(), "token");
+        String id = zeichenkettenfeld(einladung.body(), "id");
+        var gast = sendeAnfrage("POST", "/api/requests/" + id + "/join", null, "Gast");
+        String gastId = zeichenkettenfeld(gast.body(), "id");
+        nanoTime.addAndGet(Duration.ofSeconds(60).toNanos());
+        var zustand = sendeAnfrage("GET", "/api/game", gastgeberId, null);
+        assertTrue(zustand.body().contains("\"points\":0,\"opponentPoints\":0"));
+        sendeAnfrage("GET", "/api/game", gastId, null);
+        String liste = sendeAnfrage("GET", "/api/leaderboard", null, null).body();
+        assertEquals("{\"entries\":[{\"name\":\"Kai\",\"difficulty\":\"Mittel\",\"points\":0},"
+                + "{\"name\":\"Gast\",\"difficulty\":\"Mittel\",\"points\":0}]}", liste);
+    }
+
+    /** Der Name eines Einzelspielers wird bereits beim Erstellen an den Server übergeben. */
+    @Test
+    void einzelspielernameWirdUebernommen() throws IOException, InterruptedException
+    {
+        var antwort = sendeAnfrage("POST", "/api/setup", null, "LEICHT\nKai");
+        assertEquals("Kai", zeichenkettenfeld(antwort.body(), "playerName"));
+    }
+
     @BeforeEach
     void serverStarten() throws IOException
     {

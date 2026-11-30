@@ -234,6 +234,8 @@ class SpielTest
         assertEquals("PLAYER", zeichenkettenfeld(siegerAnsicht, "winner"));
         assertEquals("OPPONENT", zeichenkettenfeld(verliererAnsicht, "winner"));
         assertTrue(siegerAnsicht.contains("\"finished\":true"));
+        assertTrue(siegerAnsicht.contains("\"points\":900,\"opponentPoints\":0"));
+        assertTrue(verliererAnsicht.contains("\"points\":0,\"opponentPoints\":900"));
         assertTrue(siegerAnsicht.contains("\"revealed\":[]"));
         assertTrue(verliererAnsicht.contains("\"revealed\":[{\"type\":"));
         assertEquals('s', zeichenkettenfeld(verliererAnsicht, "target").charAt(11));

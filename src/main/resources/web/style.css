@@ -72,14 +72,22 @@ html:has(.result-dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }
         linear-gradient(transparent var(--waterline), #09283f var(--waterline), #031522 100%),
         radial-gradient(ellipse at 50% 48%, #5a4151 0%, #24364e 56%, #07121e 100%);
 }
-.result-heading {
+.result-summary {
     position: absolute;
     z-index: 3;
-    inset: 25% 1rem auto;
-    font-size: clamp(2.1rem, min(12vw, 22dvh), 10rem);
+    inset: clamp(.5rem, 8dvh, 4rem) 1rem auto;
+}
+.result-heading {
+    margin: 0;
+    font-size: clamp(2.1rem, min(12vw, 17dvh), 10rem);
     line-height: .98;
     letter-spacing: -.045em;
     text-shadow: 0 .06em .22em #07121e;
+}
+.result-points {
+    margin: clamp(.4rem, 2dvh, 1rem) 0 0;
+    font-size: clamp(.85rem, min(2.2vw, 4dvh), 1.3rem);
+    overflow-wrap: anywhere;
 }
 .result-dialog[data-outcome="loss"] .result-heading { color: #ffe0cf; }
 .result-details {

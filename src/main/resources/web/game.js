@@ -583,6 +583,7 @@ function renderLobby() {
 async function refreshLobby() {
     if (!showingStart || lobbyLoading) return;
     lobbyLoading = true;
+    void aktualisiereBestenliste();
     const requestedAt = performance.now();
     const ticket = lobbyTicket;
     try {
@@ -614,6 +615,27 @@ async function refreshLobby() {
     } finally {
         lobbyLoading = false;
         renderLobby();
+    }
+}
+
+async function aktualisiereBestenliste() {
+    try {
+        const {entries} = await request("leaderboard", "GET");
+        const table = document.querySelector("#leaderboard-table");
+        table.hidden = entries.length === 0;
+        document.querySelector("#leaderboard-empty").hidden = entries.length > 0;
+        document.querySelector("#leaderboard-error").textContent = "";
+        document.querySelector("#leaderboard-list").replaceChildren(...entries.map((entry, index) => {
+            const row = document.createElement("tr");
+            for (const value of [index + 1, entry.name, entry.difficulty, entry.points]) {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.append(cell);
+            }
+            return row;
+        }));
+    } catch {
+        document.querySelector("#leaderboard-error").textContent = "Bestenliste konnte nicht geladen werden.";
     }
 }
 
@@ -799,7 +821,7 @@ startForm.addEventListener("submit", event => {
         return;
     }
     run(async () => {
-        enterGame(await request("setup", "POST", difficulty.value));
+        enterGame(await request("setup", "POST", difficulty.value + "\n" + name));
     });
 });
 nation.addEventListener("change", () => {

@@ -110,6 +110,15 @@ public final class Spielfeld
                 .toList();
     }
 
+    /** Liefert Länge und Trefferzahl aller tatsächlich platzierten Schiffe für die Punktewertung. */
+    List<Punktewertung.Schiffszustand> schiffszustaende()
+    {
+        return Arrays.stream(platzierteSchiffe)
+                .filter(Objects::nonNull)
+                .map(schiff -> new Punktewertung.Schiffszustand(schiff.schiff.laenge(), schiff.treffer))
+                .toList();
+    }
+
     List<Schiffsposition> verbleibendeFlotte()
     {
         return Arrays.stream(platzierteSchiffe).filter(schiff -> schiff != null && !versenkteSchiffe.contains(schiff))

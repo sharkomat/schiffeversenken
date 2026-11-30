@@ -65,6 +65,44 @@ public final class Spiel
         return mehrspieler;
     }
 
+    /** Liefert die Punkte einer Spielseite nach Spielende.
+     * @param spielseite zu bewertende Seite
+     */
+    public int punkte(Spielseite spielseite)
+    {
+        if (!beendet) throw new IllegalStateException("Die Partie ist noch nicht beendet.");
+        return punkte(spielseite, schwierigkeitsgrad);
+    }
+
+    private int punkte(Spielseite spielseite, Schwierigkeitsgrad stufe)
+    {
+        Spieler seite = spieler(spielseite);
+        Spieler gegner = spieler(spielseite.andereSeite());
+        var daten = new Punktewertung.Daten(seite.abgegebeneSchuesse, seite.treffer, sieger == spielseite,
+                stufe);
+        return Punktewertung.berechne(daten, seite.spielfeld.schiffszustaende(), gegner.spielfeld.schiffszustaende());
+    }
+
+    /** Gibt an, ob die Partie beendet ist. */
+    public boolean istBeendet()
+    {
+        return beendet;
+    }
+
+    /** Liefert den Namen einer Spielseite.
+     * @param spielseite angefragte Seite
+     */
+    public String spielername(Spielseite spielseite)
+    {
+        return spieler(spielseite).name;
+    }
+
+    /** Liefert die Bezeichnung der gewählten Schwierigkeitsstufe. */
+    public String schwierigkeitsbezeichnung()
+    {
+        return schwierigkeitsgrad.bezeichnung;
+    }
+
     private Spieler spieler(Spielseite spielseite)
     {
         return spielseite == Spielseite.HOST ? gastgeber : gast;
@@ -244,7 +282,7 @@ public final class Spiel
 
     /**
      * Simuliert ein Duell mit identischen Flottenaufstellungen und unabhängig gewählten Schwierigkeitsstufen.
-     * Gibt {@code null} zurück, wenn nach Erreichen des Schusslimits kein Sieger feststeht.
+     * Gibt bei Erreichen des Schusslimits ohne Sieger ein Ergebnis ohne Punkte zurück.
      *
      * @param gastgeberStufe Schwierigkeitsgrad des Gastgebers
      * @param gastStufe Schwierigkeitsgrad des Gastes
@@ -252,7 +290,7 @@ public final class Spiel
      * @param zufallsgenerator Zufallsquelle für die Auswahl
      * @param schusslimit maximale Anzahl von Schüssen
      */
-    static Spielseite spieleComputerduell(Schwierigkeitsgrad gastgeberStufe, Schwierigkeitsgrad gastStufe, List<Schiffsplatzierung> flotte,
+    static ComputerduellErgebnis spieleComputerduell(Schwierigkeitsgrad gastgeberStufe, Schwierigkeitsgrad gastStufe, List<Schiffsplatzierung> flotte,
                                           RandomGenerator zufallsgenerator, int schusslimit)
     {
         Spiel spiel = new Spiel(gastgeberStufe, gastgeberStufe.bezeichnung, gastStufe.bezeichnung, 0);
@@ -280,8 +318,21 @@ public final class Spiel
             Spielseite amZug = spiel.zugsteuerung.getAktiveSeite();
             spiel.computerschussAusfuehren(amZug, amZug == Spielseite.HOST ? gastgeberZielsuche : gastZielsuche, zufallsgenerator, 0);
         }
-        return spiel.sieger;
+        if (!spiel.beendet) return new ComputerduellErgebnis(null, null, null);
+        return new ComputerduellErgebnis(spiel.sieger, spiel.punkte(Spielseite.HOST, gastgeberStufe),
+                spiel.punkte(Spielseite.GUEST, gastStufe));
     }
+
+    /**
+     * Enthält Sieger und Punkte der beiden Seiten eines simulierten Computerduells.
+     *
+     * @param sieger siegreiche Seite oder {@code null} bei unvollständiger Partie
+     * @param gastgeberPunkte Punkte des Gastgebers oder {@code null}
+     * @param gastPunkte Punkte des Gastes oder {@code null}
+     *
+     * AI generated
+     */
+    record ComputerduellErgebnis(Spielseite sieger, Integer gastgeberPunkte, Integer gastPunkte) {}
 
     /**
      * Ermittelt die verbleibende Wartezeit bis zum Computerschuss.
@@ -366,7 +417,8 @@ public final class Spiel
                 sieger == null ? null : relativeSeite(sieger, spielseite), beendet,
                 zugsteuerung.getZugnummer(), betrachter.abgegebeneSchuesse, betrachter.treffer, gegner.abgegebeneSchuesse, gegner.treffer,
                 betrachter.spielfeld.platzierteFlotte(), versenkteSchiffe, aufgedeckteSchiffe, sieger == null ? null : spieler(sieger).nation.laendercode,
-                unbekannteSchiffe, computerWartezeitMillis(zeitpunkt), letzterSichtbarerSchuss(spielseite, wasserAnzeigen), wiedergabe);
+                unbekannteSchiffe, computerWartezeitMillis(zeitpunkt), letzterSichtbarerSchuss(spielseite, wasserAnzeigen), wiedergabe,
+                beendet ? punkte(spielseite) : null, beendet ? punkte(spielseite.andereSeite()) : null);
     }
 
     private Schussansicht letzterSichtbarerSchuss(Spielseite betrachter, IntPredicate wasserAnzeigen)

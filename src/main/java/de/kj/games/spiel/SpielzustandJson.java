@@ -78,6 +78,8 @@ public final class SpielzustandJson
      * @param computerWartezeitMillis verbleibende Wartezeit des Computers in Millisekunden
      * @param letzterSchuss letzter sichtbarer Schuss oder {@code null}
      * @param wiedergabeTreffer Treffer für die Wiedergabe nach Spielende
+     * @param punkte Punkte des Betrachters nach Spielende oder {@code null}
+     * @param gegnerischePunkte Punkte des Gegners nach Spielende oder {@code null}
      */
     public record Gefecht(String nation, List<Feldzustand> eigenesSpielfeld, List<Feldzustand> gegnerischesSpielfeld,
                           String amZug, String sieger, boolean beendet,
@@ -86,7 +88,7 @@ public final class SpielzustandJson
                           List<Schiffsposition> aufgedeckteSchiffe,
                           String siegerLaendercode, int unbekannteSchiffe, long computerWartezeitMillis,
                           Schussansicht letzterSchuss,
-                          List<Wiedergabeansicht> wiedergabeTreffer)
+                          List<Wiedergabeansicht> wiedergabeTreffer, Integer punkte, Integer gegnerischePunkte)
     {
     }
 
@@ -154,7 +156,7 @@ public final class SpielzustandJson
                 {%s,"phase":"PLAY","nation":"%s","own":"%s","target":"%s","turn":"%s","winner":%s,"finished":%s,
                  "remainingMillis":%s,"turnNumber":%d,"shots":%d,"hits":%d,"opponentShots":%d,"opponentHits":%d,
                  "ownFleet":[%s],"sunk":[%s],"revealed":[%s],"winnerCountryCode":%s,"unknown":%d,
-                 "computerWaitMillis":%d,"lastShot":%s,"replayHits":[%s]}
+                 "computerWaitMillis":%d,"lastShot":%s,"replayHits":[%s],"points":%s,"opponentPoints":%s}
                 """.formatted(stammdaten.toJson(), ansicht.nation(), felderAlsZeichenkette(ansicht.eigenesSpielfeld()), felderAlsZeichenkette(ansicht.gegnerischesSpielfeld()), ansicht.amZug(),
                 textOderNull(ansicht.sieger()), ansicht.beendet(), stammdaten.restzeitMillis(), ansicht.zugnummer(),
                 ansicht.schuesse(), ansicht.treffer(), ansicht.gegnerischeSchuesse(), ansicht.gegnerischeTreffer(),
@@ -164,7 +166,8 @@ public final class SpielzustandJson
                 textOderNull(ansicht.siegerLaendercode()), ansicht.unbekannteSchiffe(),
                 ansicht.computerWartezeitMillis(), ansicht.letzterSchuss() == null ? "null" : ansicht.letzterSchuss()
                         .toJson(),
-                Json.elementeToJson(ansicht.wiedergabeTreffer(), Wiedergabeansicht::toJson));
+                Json.elementeToJson(ansicht.wiedergabeTreffer(), Wiedergabeansicht::toJson),
+                ansicht.punkte(), ansicht.gegnerischePunkte());
     }
 
     /**

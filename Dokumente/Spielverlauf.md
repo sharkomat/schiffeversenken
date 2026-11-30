@@ -101,6 +101,19 @@ Er bewertet mögliche Schiffslagen anhand der bisherigen Treffer, Versenkungen, 
 
 Sobald ein Spieler das letzte gegnerische Schiff versenkt, endet die Partie und er gewinnt. Die Partie kann auch schon mit Ablauf der Platzierungszeit enden, wenn mindestens eine Flotte leer ist.
 
+### Punktewertung und Bestenliste
+
+Nach Spielende erhalten beide Seiten eine Punktewertung. Wer keinen Schuss abgegeben hat, erhält unabhängig vom Spielausgang 0 Punkte. Andernfalls werden folgende Rohpunkte vergeben:
+
+- **Sieg:** 180 Punkte; bei Niederlage oder Unentschieden 0 Punkte.
+- **Gegnerische Flotte:** bis zu 300 Punkte, gleichmäßig auf die tatsächlich platzierten Schiffe verteilt. Ein versenktes Schiff bringt seinen vollen Anteil. Für ein noch schwimmendes Schiff zählen getroffene Felder anteilig bis zu 75 % seines Anteils.
+- **Eigene Flotte:** bis zu 187,5 Punkte für den Anteil ungetroffener Schiffsfelder und bis zu 112,5 Punkte für den Anteil nicht versenkter Schiffe. Eine leere Flotte bringt keine Punkte.
+- **Zielgenauigkeit:** bis zu 220 Punkte für den Anteil neuer Schiffstreffer an allen abgegebenen Schüssen. Wasserschüsse und wiederholte Treffer zählen als Schüsse, aber nicht als neue Treffer.
+
+Die Summe wird mit dem Faktor der Schwierigkeitsstufe multipliziert: **70 %** bei sehr leicht, **80 %** bei leicht, **90 %** bei mittel und **100 %** bei schwer. Erst das Ergebnis wird auf ganze Punkte gerundet. Bei einer leeren gegnerischen Flotte werden dafür keine Punkte vergeben.
+
+Der Abspann zeigt die Punkte beider Seiten, auch die des Computers. Die Bestenliste auf der Startseite enthält nur Ergebnisse menschlicher Spieler, nach Punkten absteigend. Sie wird im Arbeitsspeicher gehalten und beim Neustart des Servers geleert.
+
 Nach einer Niederlage zeigt das Zielraster alle übrigen gegnerischen Schiffe mit ihren SVG-Grafiken an ihrer tatsächlichen Position und Ausrichtung.
 
 Der Abspann zeigt beide Flotten und spielt die Schiffstreffer in 15 Sekunden in ihrer tatsächlichen Reihenfolge ab. Versenkte Schiffe sinken. Die überlebenden Schiffe der Siegerflotte erreichen die Mitte der Wasserlinie. Über „Spielfeld ansehen“ lässt sich die Ergebnisansicht schließen.

@@ -7,6 +7,7 @@ export function erstelleAbspann({spielfeldgroesse, getAudioContext, bereiteTonVo
     const resultReplay = document.querySelector("#result-replay");
     const resultHeading = document.querySelector("#result-heading");
     const resultFleet = document.querySelector("#result-fleet");
+    const resultPoints = document.querySelector("#result-points");
     let angezeigtePartie;
     let spielstandFuerWiederholung;
     let resultMusic;
@@ -89,6 +90,8 @@ export function erstelleAbspann({spielfeldgroesse, getAudioContext, bereiteTonVo
         const outcome = !spielstand.winner ? "draw" : spielstand.winner === "PLAYER" ? "win" : "loss";
         resultDialog.dataset.outcome = outcome;
         resultHeading.textContent = {win: "Gewonnen", loss: "Verloren", draw: "Unentschieden"}[outcome];
+        resultPoints.textContent = (spielstand.opponentName || "Computer") + ": " + spielstand.opponentPoints + " Punkte · "
+            + (spielstand.playerName || "Du") + ": " + spielstand.points + " Punkte";
         resultDialog.showModal();
         starteWiedergabe(spielstand);
     }

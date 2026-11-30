@@ -9,7 +9,7 @@ import static de.kj.games.spiel.Ausrichtung.VERTICAL;
 
 /**
  * Vergleicht die Schwierigkeitsstufen in simulierten Duellen mit identischen Flottenaufstellungen. Gibt Siege,
- * Siegquoten und die Anzahl der Partien ohne Ergebnis aus.
+ * Siegquoten, durchschnittliche Punkte und die Anzahl der Partien ohne Ergebnis aus.
  */
 public final class ComputerLeistungsvergleich
 {
@@ -58,19 +58,26 @@ public final class ComputerLeistungsvergleich
     {
         int siegeErste = 0;
         int siegeZweite = 0;
+        long punkteErste = 0;
+        long punkteZweite = 0;
         SplittableRandom zufallsgenerator = new SplittableRandom(startwert);
         for (int partie = 0; partie < partien; partie++)
         {
             boolean ersteBeginnt = partie % 2 == 0;
             Schwierigkeitsgrad gastgeber = ersteBeginnt ? erste : zweite;
             Schwierigkeitsgrad gast = ersteBeginnt ? zweite : erste;
-            Spiel.Spielseite sieger = Spiel.spieleComputerduell(gastgeber, gast, FLOTTE, zufallsgenerator.split(), SCHUSSLIMIT);
-            if (sieger == null) continue;
-            if ((sieger == Spiel.Spielseite.HOST) == ersteBeginnt) siegeErste++;
+            var ergebnis = Spiel.spieleComputerduell(gastgeber, gast, FLOTTE, zufallsgenerator.split(), SCHUSSLIMIT);
+            if (ergebnis.sieger() == null) continue;
+            punkteErste += ersteBeginnt ? ergebnis.gastgeberPunkte() : ergebnis.gastPunkte();
+            punkteZweite += ersteBeginnt ? ergebnis.gastPunkte() : ergebnis.gastgeberPunkte();
+            if ((ergebnis.sieger() == Spiel.Spielseite.HOST) == ersteBeginnt) siegeErste++;
             else siegeZweite++;
         }
-        System.out.printf(Locale.ROOT, "%s vs. %s: %d (%.1f%%) - %d (%.1f%%), unfinished: %d%n",
+        int beendet = siegeErste + siegeZweite;
+        double durchschnittErste = beendet == 0 ? 0 : (double) punkteErste / beendet;
+        double durchschnittZweite = beendet == 0 ? 0 : (double) punkteZweite / beendet;
+        System.out.printf(Locale.ROOT, "%s vs. %s: %d (%.1f%%, %.1f Punkte) - %d (%.1f%%, %.1f Punkte), offen: %d%n",
                 erste.bezeichnung, zweite.bezeichnung, siegeErste, 100.0 * siegeErste / partien,
-                siegeZweite, 100.0 * siegeZweite / partien, partien - siegeErste - siegeZweite);
+                durchschnittErste, siegeZweite, 100.0 * siegeZweite / partien, durchschnittZweite, partien - beendet);
     }
 }

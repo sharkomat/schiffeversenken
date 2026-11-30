@@ -46,6 +46,15 @@
                 <tbody id="requests-list"></tbody>
             </table>
         </section>
+        <section class="requests-panel" aria-labelledby="leaderboard-heading">
+            <h2 id="leaderboard-heading">Bestenliste</h2>
+            <p id="leaderboard-empty">Noch keine abgeschlossenen Partien.</p>
+            <p id="leaderboard-error" class="start-message" role="status"></p>
+            <table id="leaderboard-table" hidden>
+                <thead><tr><th scope="col">Platz</th><th scope="col">Name</th><th scope="col">Stufe</th><th scope="col">Punkte</th></tr></thead>
+                <tbody id="leaderboard-list"></tbody>
+            </table>
+        </section>
     </div>
     <section id="setup-screen" class="setup-layout" aria-labelledby="setup-heading" hidden>
         <div class="setup-panel">
@@ -122,7 +131,10 @@
     </div>
 </main>
 <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-heading">
-    <h2 id="result-heading" class="result-heading"></h2>
+    <div class="result-summary">
+        <h2 id="result-heading" class="result-heading"></h2>
+        <p id="result-points" class="result-points" aria-live="polite"></p>
+    </div>
     <ul id="result-fleet" class="result-fleet" aria-label="Wiederholung der Schlacht"></ul>
     <div class="result-water" aria-hidden="true"></div>
     <div class="result-details">

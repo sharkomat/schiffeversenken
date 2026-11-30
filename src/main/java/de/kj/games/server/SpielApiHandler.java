@@ -24,6 +24,7 @@ final class SpielApiHandler implements HttpHandler
 {
     private final Map<String, Sitzung> sitzungen = new HashMap<>();
     private final Spieleinladungen spieleinladungen = new Spieleinladungen();
+    private final Bestenliste bestenliste = new Bestenliste();
     private final LongSupplier nanoZeit;
 
     /**
@@ -49,6 +50,11 @@ final class SpielApiHandler implements HttpHandler
             String pfad = anfrage.getRequestURI().getPath();
             String methode = anfrage.getRequestMethod();
             String sitzungId = anfrage.getRequestHeaders().getFirst("X-Game-Id");
+            if (pfad.equals("/api/leaderboard") && methode.equals("GET"))
+            {
+                sendeJson(anfrage, 200, bestenliste.toJson());
+                return;
+            }
             if (pfad.equals("/api/requests"))
             {
                 einladungen(anfrage, methode);
@@ -86,6 +92,7 @@ final class SpielApiHandler implements HttpHandler
         if (sitzung != null && sitzung.spiel().istMehrspieler())
         {
             sendeJson(anfrage, 200, sitzung.spielzustand(nanoZeit.getAsLong()));
+            bestenliste.erfasse(sitzung.spiel());
         }
         else
         {
@@ -99,7 +106,14 @@ final class SpielApiHandler implements HttpHandler
      */
     private void spielErstellen(HttpExchange anfrage, String vorherigeSitzungsId) throws IOException
     {
-        String auswahl = anfrageinhalt(anfrage, 16);
+        String[] daten = anfrageinhalt(anfrage, 512).split("\n", 2);
+        String auswahl = daten[0];
+        String name = daten.length == 2 ? daten[1].strip() : "Spieler";
+        if (!istGueltigerName(name))
+        {
+            sendeJson(anfrage, 400, "{\"error\":\"Geben Sie einen gültigen Spielernamen mit höchstens 60 Zeichen ein.\"}");
+            return;
+        }
         Schwierigkeitsgrad schwierigkeitsgrad;
         try
         {
@@ -112,7 +126,7 @@ final class SpielApiHandler implements HttpHandler
         }
         sitzungen.remove(vorherigeSitzungsId);
         String sitzungsId = UUID.randomUUID().toString();
-        Sitzung sitzung = new Sitzung(new Spiel(schwierigkeitsgrad), Spielseite.HOST, sitzungsId);
+        Sitzung sitzung = new Sitzung(new Spiel(schwierigkeitsgrad, name, null, 0), Spielseite.HOST, sitzungsId);
         sitzungen.put(sitzungsId, sitzung);
         sendeJson(anfrage, 201, sitzung.spielzustand(nanoZeit.getAsLong()));
     }
@@ -124,8 +138,10 @@ final class SpielApiHandler implements HttpHandler
             throws IOException
     {
         sitzung.spiel().verarbeiteFristen(nanoZeit.getAsLong());
-        switch (aktionspfad)
+        try
         {
+            switch (aktionspfad)
+            {
             case "GET /api/game" -> sendeJson(anfrage, 200, sitzung.spielzustand(nanoZeit.getAsLong()));
             case "POST /api/nation" -> waehleNation(anfrage, sitzung);
             case "POST /api/placement/random" -> stelleZufaelligAuf(anfrage, sitzung);
@@ -135,6 +151,11 @@ final class SpielApiHandler implements HttpHandler
             case "POST /api/shot" -> spielerschuss(anfrage, sitzung);
             case "POST /api/computer" -> computerschuss(anfrage, sitzung);
             default -> sendeJson(anfrage, 404, "{\"error\":\"Unbekannte Anfrage.\"}");
+            }
+        }
+        finally
+        {
+            bestenliste.erfasse(sitzung.spiel());
         }
     }
 

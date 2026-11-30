@@ -21,6 +21,17 @@ public enum Schwierigkeitsgrad
     final Vergesslichkeitsregel computerVergesslichkeitsregel;
     final int absichtlicherWasserschussProzent;
 
+    double punktefaktor()
+    {
+        return switch (this)
+        {
+            case SEHR_LEICHT -> 0.7;
+            case LEICHT -> 0.8;
+            case MITTEL -> 0.9;
+            case SCHWER -> 1.0;
+        };
+    }
+
     Schwierigkeitsgrad(String bezeichnung, Vergesslichkeitsregel spielerVergesslichkeitsregel,
                        Computereinstellungen computer)
     {
