@@ -15,6 +15,8 @@ final class WebRessourcenHandler implements HttpHandler
     /**
      * Liefert freigegebene Webressourcen mit dem passenden Inhaltstyp aus. Für die Siegermusik hat eine lesbare
      * lokale Datei Vorrang vor der mitgelieferten Ressource.
+     *
+     * @param anfrage eingehende HTTP-Anfrage und zugehörige Antwort
      */
     @Override
     public void handle(HttpExchange anfrage) throws IOException

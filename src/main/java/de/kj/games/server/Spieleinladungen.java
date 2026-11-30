@@ -26,6 +26,10 @@ final class Spieleinladungen
     /**
      * Legt eine Einladung mit öffentlicher ID und separatem Gastgeber-Token an. Plant ihre automatische
      * Entfernung nach Ablauf der Frist.
+     *
+     * @param gastgeberName Name des Gastgebers
+     * @param schwierigkeitsgrad Schwierigkeitsgrad der Partie
+     * @param zeitpunkt Zeitpunkt in Nanosekunden
      */
     synchronized String erstelleEinladung(String gastgeberName, Schwierigkeitsgrad schwierigkeitsgrad, long zeitpunkt)
     {
@@ -38,6 +42,8 @@ final class Spieleinladungen
 
     /**
      * Entfernt abgelaufene Einladungen und liefert die offenen Einladungen als JSON ohne Gastgeber-Token.
+     *
+     * @param zeitpunkt Zeitpunkt in Nanosekunden
      */
     synchronized String listeEinladungenAuf(long zeitpunkt)
     {
@@ -49,6 +55,10 @@ final class Spieleinladungen
     /**
      * Entnimmt eine gültige Einladung für den Beitritt. Gibt {@code null} zurück, wenn sie fehlt, abgelaufen
      * ist oder mit dem Gastgeber-Token beansprucht wird.
+     *
+     * @param einladungsId Kennung der Einladung
+     * @param anfrageToken Token aus der Beitrittsanfrage
+     * @param zeitpunkt Zeitpunkt in Nanosekunden
      */
     synchronized Einladung beansprucheEinladung(String einladungsId, String anfrageToken, long zeitpunkt)
     {
@@ -58,6 +68,11 @@ final class Spieleinladungen
         return offeneEinladungen.remove(einladungsId);
     }
 
+    /**
+     *
+     * @param gastgeberToken Token des Gastgebers
+     * @param zeitpunkt Zeitpunkt in Nanosekunden
+     */
     synchronized boolean wartetAufMitspieler(String gastgeberToken, long zeitpunkt)
     {
         entferneAbgelaufeneEinladungen(zeitpunkt);

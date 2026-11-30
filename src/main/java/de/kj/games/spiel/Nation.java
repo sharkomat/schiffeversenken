@@ -118,11 +118,20 @@ public enum Nation
             this.bild = bild;
         }
 
+        /**
+         * @param schiffsklasse Klasse des Schiffes
+         * @param laenge Länge des Schiffes
+         */
         Schiff schiff(String schiffsklasse, int laenge)
         {
             return schiff(schiffsklasse, laenge, bezeichnung);
         }
 
+        /**
+         * @param schiffsklasse Klasse des Schiffes
+         * @param laenge Länge des Schiffes
+         * @param name Name des Schiffes
+         */
         Schiff schiff(String schiffsklasse, int laenge, String name)
         {
             return new Schiff(name, schiffsklasse, laenge, this);

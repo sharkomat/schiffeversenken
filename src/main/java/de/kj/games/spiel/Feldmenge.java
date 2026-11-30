@@ -24,16 +24,28 @@ final class Feldmenge
         this.felder = felder;
     }
 
+    /**
+     *
+     * @param feld betroffenes Feld
+     */
     void fuegeHinzu(int feld)
     {
         felder.set(feld);
     }
 
+    /**
+     *
+     * @param feld betroffenes Feld
+     */
     void entferne(int feld)
     {
         felder.clear(feld);
     }
 
+    /**
+     *
+     * @param feld betroffenes Feld
+     */
     boolean enthaelt(int feld)
     {
         return felder.get(feld);
@@ -54,6 +66,8 @@ final class Feldmenge
      * wenn keine solche Nummer vorhanden ist. Die Suche folgt der Nummerierung, nicht der räumlichen
      * Nachbarschaft: Nach 9 kann sie beispielsweise bei 10 in der nächsten Zeile fortgesetzt werden und
      * nicht enthaltene Felder überspringen.
+     *
+     * @param abFeld erstes Feld der Suche
      */
     int naechstesFeld(int abFeld)
     {
@@ -65,21 +79,37 @@ final class Feldmenge
         return felder.stream();
     }
 
+    /**
+     *
+     * @param andere andere Feldmenge oder Platzierung
+     */
     boolean ueberschneidetSichMit(Feldmenge andere)
     {
         return felder.intersects(andere.felder);
     }
 
+    /**
+     *
+     * @param andere andere Feldmenge oder Platzierung
+     */
     void fuegeAlleHinzu(Feldmenge andere)
     {
         felder.or(andere.felder);
     }
 
+    /**
+     *
+     * @param andere andere Feldmenge oder Platzierung
+     */
     void entferneAlle(Feldmenge andere)
     {
         felder.andNot(andere.felder);
     }
 
+    /**
+     *
+     * @param andere andere Feldmenge oder Platzierung
+     */
     void behalteNur(Feldmenge andere)
     {
         felder.and(andere.felder);
@@ -97,6 +127,8 @@ final class Feldmenge
 
     /**
      * Erstellt eine neue Feldmenge ohne die ausgeschlossenen Felder; beide ursprünglichen Mengen bleiben unverändert.
+     *
+     * @param ausgeschlosseneFelder auszuschließende Felder
      */
     Feldmenge ohne(Feldmenge ausgeschlosseneFelder)
     {

@@ -13,6 +13,11 @@ final class WasserschussHistorie
     private final int vergesslichkeitsWahrscheinlichkeit;
     private final Feldmenge wasserschuesse = new Feldmenge();
 
+    /**
+     *
+     * @param garantierteGemerkteAnzahl Anzahl garantiert gemerkter Wasserschüsse
+     * @param vergesslichkeitsWahrscheinlichkeit Wahrscheinlichkeit für das Vergessen in Prozent
+     */
     WasserschussHistorie(int garantierteGemerkteAnzahl, int vergesslichkeitsWahrscheinlichkeit)
     {
         this.garantierteGemerkteAnzahl = garantierteGemerkteAnzahl;
@@ -22,6 +27,9 @@ final class WasserschussHistorie
     /**
      * Speichert einen Wasserschuss. Ist das Feld bereits gespeichert, bleibt die Historie unverändert;
      * andernfalls kann ab der garantierten Anzahl ein zufälliger früherer Eintrag vergessen werden.
+     *
+     * @param feld betroffenes Feld
+     * @param zufallsgenerator Zufallsquelle für die Auswahl
      */
     void fuegeHinzu(int feld, RandomGenerator zufallsgenerator)
     {
@@ -39,11 +47,19 @@ final class WasserschussHistorie
         wasserschuesse.fuegeHinzu(feld);
     }
 
+    /**
+     *
+     * @param feld betroffenes Feld
+     */
     boolean istWasserschussGemerkt(int feld)
     {
         return wasserschuesse.enthaelt(feld);
     }
 
+    /**
+     *
+     * @param felder zu prüfende Felder
+     */
     boolean enthaeltWasserschuss(Feldmenge felder)
     {
         return wasserschuesse.ueberschneidetSichMit(felder);

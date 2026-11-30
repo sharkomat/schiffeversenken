@@ -32,6 +32,9 @@ final class ComputerZielsuche
     /**
      * Initialisiert das Wasserschussgedächtnis für die gewählte Stufe. Auf Schwer berechnet der Konstruktor
      * außerdem alle möglichen Positionen für die benötigten Schiffslängen vor.
+     *
+     * @param schiffslaengen Längen der Schiffe
+     * @param schwierigkeitsgrad Schwierigkeitsgrad der Partie
      */
     ComputerZielsuche(List<Integer> schiffslaengen, Schwierigkeitsgrad schwierigkeitsgrad)
     {
@@ -56,6 +59,11 @@ final class ComputerZielsuche
     /**
      * Speichert das Schussergebnis und aktualisiert die Treffer auf nicht versenkten Schiffen. Auf Schwer wird bei einer Versenkung
      * die tatsächliche Lage des Schiffs für die weitere Zielsuche gespeichert.
+     *
+     * @param feld betroffenes Feld
+     * @param istTreffer ob der Schuss ein Treffer war
+     * @param platzierungVersenktesSchiff Platzierung des versenkten Schiffes oder {@code null}
+     * @param zufallsgenerator Zufallsquelle für die Auswahl
      */
     void schussergebnisMerken(int feld, boolean istTreffer, Schiffsplatzierung platzierungVersenktesSchiff, RandomGenerator zufallsgenerator)
     {
@@ -82,6 +90,9 @@ final class ComputerZielsuche
      * Wählt ein Ziel anhand lokaler Treffer oder einer Bewertung möglicher Schiffspositionen. Das übergebene
      * Prädikat dient ausschließlich dazu, bei der Suche einen gelegentlichen absichtlichen Wasserschuss zu
      * ermöglichen.
+     *
+     * @param zufallsgenerator Zufallsquelle für die Auswahl
+     * @param istWasser Prädikat zur Erkennung von Wasserfeldern
      */
     int waehleZiel(RandomGenerator zufallsgenerator, IntPredicate istWasser)
     {
@@ -296,6 +307,9 @@ final class ComputerZielsuche
         /**
          * Erstellt den nächsten Prüfstand mit der probeweise hinzugefügten Platzierung.
          */
+        /**
+         * @param kandidat hinzuzufügender Zielkandidat
+         */
         Zuordnung mit(Zielkandidat kandidat)
         {
             List<Schiffsplatzierung> neuePlatzierungen = new ArrayList<>(schiffsplatzierungen);
@@ -338,6 +352,10 @@ final class ComputerZielsuche
          * Bewertet freie Felder einer möglichen Schiffsposition vorrangig nach der Zahl der erklärten Treffer.
          * Bei gleicher Trefferzahl erhalten Felder nahe einem Treffer und fast vollständig getroffene Schiffe
          * mehr Gewicht.
+         */
+        /**
+         * @param versatz Position innerhalb der Platzierung
+         * @param bisher bisherige Bewertung des Feldes
          */
         Feldbewertung bewerte(int versatz, Feldbewertung bisher)
         {

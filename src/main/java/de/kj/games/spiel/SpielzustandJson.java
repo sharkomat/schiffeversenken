@@ -83,6 +83,9 @@ public final class SpielzustandJson
 
     /**
      * Serialisiert die Aufstellung mit der eigenen Flotte und den wählbaren Nationen.
+     *
+     * @param stammdaten allgemeine Daten der Partie
+     * @param ansicht sichtbare Daten der Aufstellungsphase
      */
     public static String aufstellung(Stammdaten stammdaten, Aufstellung ansicht)
     {
@@ -97,6 +100,9 @@ public final class SpielzustandJson
 
     /**
      * Serialisiert die sichtbare Gefechtsansicht mit optionalem Ergebnis und Wiedergabedaten.
+     *
+     * @param stammdaten allgemeine Daten der Partie
+     * @param ansicht sichtbare Daten des Gefechts
      */
     public static String gefecht(Stammdaten stammdaten, Gefecht ansicht)
     {

@@ -21,6 +21,11 @@ final class Zugsteuerung
     private long frist;
     private long gefechtBegonnenUm;
 
+    /**
+     *
+     * @param mehrspieler ob eine Mehrspielerpartie gesteuert wird
+     * @param jetzt aktueller Zeitpunkt in Nanosekunden
+     */
     Zugsteuerung(boolean mehrspieler, long jetzt)
     {
         schussintervall = mehrspieler ? ZUGZEIT : COMPUTERPAUSE;
@@ -42,11 +47,19 @@ final class Zugsteuerung
         return frist;
     }
 
+    /**
+     *
+     * @param jetzt aktueller Zeitpunkt in Nanosekunden
+     */
     boolean fristAbgelaufen(long jetzt)
     {
         return jetzt - frist >= 0;
     }
 
+    /**
+     *
+     * @param zeitpunkt Zeitpunkt in Nanosekunden
+     */
     void beginneGefecht(long zeitpunkt)
     {
         gefechtBegonnenUm = zeitpunkt;
@@ -56,6 +69,8 @@ final class Zugsteuerung
 
     /**
      * Holt alle abgelaufenen Gefechtszüge nach. Die neue Frist richtet sich nach dem bisherigen Zugtakt.
+     *
+     * @param jetzt aktueller Zeitpunkt in Nanosekunden
      */
     void ueberspringeAbgelaufeneZuege(long jetzt)
     {
@@ -68,6 +83,9 @@ final class Zugsteuerung
 
     /**
      * Übernimmt die nächste Spielseite, erhöht die Zugnummer und setzt die Frist für den nächsten Schuss.
+     *
+     * @param naechsteSeite Seite, die als Nächstes am Zug ist
+     * @param jetzt aktueller Zeitpunkt in Nanosekunden
      */
     void aktualisiereNachSchuss(Spielseite naechsteSeite, long jetzt)
     {
@@ -76,11 +94,19 @@ final class Zugsteuerung
         frist = jetzt + schussintervall;
     }
 
+    /**
+     *
+     * @param jetzt aktueller Zeitpunkt in Nanosekunden
+     */
     long restzeitMillis(long jetzt)
     {
         return Math.max(0, Math.ceilDiv(frist - jetzt, NANOS_PRO_MILLISEKUNDE));
     }
 
+    /**
+     *
+     * @param jetzt aktueller Zeitpunkt in Nanosekunden
+     */
     long gefechtsdauerMillis(long jetzt)
     {
         return TimeUnit.NANOSECONDS.toMillis(jetzt - gefechtBegonnenUm);

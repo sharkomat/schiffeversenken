@@ -22,6 +22,10 @@ public final class Spielfeld
     private final List<Schiff> flotte;
     private final PlatziertesSchiff[] platzierteSchiffe;
 
+    /**
+     *
+     * @param flotte Schiffe der Flotte
+     */
     Spielfeld(List<Schiff> flotte)
     {
         this.flotte = flotte;
@@ -59,6 +63,10 @@ public final class Spielfeld
     /**
      * Prüft die Platzierung und trägt das Schiff sowohl in der Flottenliste als auch auf allen belegten
      * Feldern ein.
+     *
+     * @param schiffsindex Index des Schiffes in der Flotte
+     * @param startfeld Startfeld der Platzierung
+     * @param ausrichtung Ausrichtung des Schiffes
      */
     boolean platziereSchiff(int schiffsindex, int startfeld, Ausrichtung ausrichtung)
     {
@@ -73,6 +81,10 @@ public final class Spielfeld
         return true;
     }
 
+    /**
+     *
+     * @param schiffsindex Index des Schiffes in der Flotte
+     */
     boolean entferneSchiff(int schiffsindex)
     {
         if (schiffsindex < 0 || schiffsindex >= platzierteSchiffe.length || platzierteSchiffe[schiffsindex] == null)
@@ -143,6 +155,8 @@ public final class Spielfeld
 
     /**
      * Prüft, ob innerhalb eines Abstands von höchstens zwei Zeilen und zwei Spalten ein Schiffsfeld liegt.
+     *
+     * @param feld betroffenes Feld
      */
     boolean istSchiffInDerNaehe(int feld)
     {
@@ -161,6 +175,9 @@ public final class Spielfeld
     /**
      * Ermittelt die sichtbaren Zustände aller Felder. Nicht sichtbare Schiffe und Wasserschüsse erscheinen
      * als unbekannt.
+     *
+     * @param schiffeAufdecken ob Schiffe sichtbar sein sollen
+     * @param wasserAnzeigen Prädikat für sichtbare Wasserfelder
      */
     List<Feldzustand> sichtbareFelder(boolean schiffeAufdecken, IntPredicate wasserAnzeigen)
     {
@@ -212,6 +229,10 @@ public final class Spielfeld
         return versucheFlotteZufaelligZuVervollstaendigen(0);
     }
 
+    /**
+     *
+     * @param feld betroffenes Feld
+     */
     boolean istWasser(int feld)
     {
         return schiffe[feld] == null;
@@ -230,6 +251,8 @@ public final class Spielfeld
     /**
      * Markiert das Feld als beschossen und unterscheidet Wasser, Treffer, Wiederholung und Versenkung.
      * Bei einer Versenkung enthält das Ergebnis Typ und Lage des Schiffs.
+     *
+     * @param feld betroffenes Feld
      */
     Schusswirkung beschiessen(int feld)
     {

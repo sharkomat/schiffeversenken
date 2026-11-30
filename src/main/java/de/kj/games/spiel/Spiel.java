@@ -33,11 +33,24 @@ public final class Spiel
     private final List<WiedergabeTreffer> wiedergabeTreffer = new ArrayList<>();
     private long schussnummer;
 
+    /**
+     * Erstellt ein Einzelspiel.
+     *
+     * @param stufe Schwierigkeitsgrad des Computers
+     */
     public Spiel(Schwierigkeitsgrad stufe)
     {
         this(stufe, "", null, 0);
     }
 
+    /**
+     * Erstellt eine Partie.
+     *
+     * @param stufe Schwierigkeitsgrad der Partie
+     * @param gastgebername Name des Gastgebers
+     * @param gastname Name des Gastes; {@code null} für ein Einzelspiel
+     * @param zeitpunkt Beginn der Aufstellungsfrist in Nanosekunden
+     */
     public Spiel(Schwierigkeitsgrad stufe, String gastgebername, String gastname, long zeitpunkt)
     {
         this.schwierigkeitsgrad = stufe;
@@ -60,6 +73,9 @@ public final class Spiel
     /**
      * Wechselt vor der Bereitschaftsmeldung die Nation eines Spielers. Ein Wechsel erstellt ein neues Spielfeld
      * für die gewählte Flotte und verwirft die bisherige Aufstellung.
+     *
+     * @param spielseite Seite des Spielers
+     * @param nation gewählte Nation
      */
     public boolean waehleNation(Spielseite spielseite, Nation nation)
     {
@@ -73,12 +89,26 @@ public final class Spiel
         return true;
     }
 
+    /**
+     * Platziert ein Schiff.
+     *
+     * @param spielseite Seite des Spielers
+     * @param schiffsindex Index des Schiffes in der Flotte
+     * @param feld Startfeld
+     * @param ausrichtung Ausrichtung des Schiffes
+     */
     public boolean platziereSchiff(Spielseite spielseite, int schiffsindex, int feld, Ausrichtung ausrichtung)
     {
         Spieler spieler = spieler(spielseite);
         return !gestartet && !spieler.bereit && spieler.spielfeld.platziereSchiff(schiffsindex, feld, ausrichtung);
     }
 
+    /**
+     * Entfernt ein Schiff.
+     *
+     * @param spielseite Seite des Spielers
+     * @param schiffsindex Index des Schiffes in der Flotte
+     */
     public boolean entferneSchiff(Spielseite spielseite, int schiffsindex)
     {
         Spieler spieler = spieler(spielseite);
@@ -88,6 +118,9 @@ public final class Spiel
     /**
      * Ergänzt die fehlenden Schiffe per Zufall oder ersetzt die gesamte Aufstellung. Übernimmt eine neue
      * Aufstellung nur, wenn die Flotte vollständig platziert werden kann.
+     *
+     * @param spielseite Seite des Spielers
+     * @param alleErsetzen ob die gesamte Aufstellung ersetzt wird
      */
     public boolean stelleZufaelligAuf(Spielseite spielseite, boolean alleErsetzen)
     {
@@ -102,6 +135,9 @@ public final class Spiel
     /**
      * Meldet einen Spieler mit vollständiger Aufstellung als bereit. Im Mehrspielermodus beginnt das Gefecht
      * nach der Bereitschaftsmeldung beider Spieler, im Einzelspiel nach dem Aufstellen der Computerflotte.
+     *
+     * @param spielseite Seite des bereiten Spielers
+     * @param zeitpunkt Zeitpunkt der Bereitschaftsmeldung in Nanosekunden
      */
     public boolean starte(Spielseite spielseite, long zeitpunkt)
     {
@@ -146,6 +182,8 @@ public final class Spiel
     /**
      * Verarbeitet abgelaufene Aufstellungs- und Zugfristen im Mehrspielermodus. Überspringt bei Bedarf mehrere
      * abgelaufene Züge in einem Aufruf.
+     *
+     * @param zeitpunkt aktueller Zeitpunkt in Nanosekunden
      */
     public void verarbeiteFristen(long zeitpunkt)
     {
@@ -157,6 +195,11 @@ public final class Spiel
     /**
      * Führt einen zulässigen Schuss aus und aktualisiert das Wasserschussgedächtnis. Im Mehrspielermodus muss
      * die übermittelte Zugnummer zum aktuellen Zug passen.
+     *
+     * @param spielseite Seite des Schützen
+     * @param feld Zielfeld
+     * @param erwarteteZugnummer erwartete Nummer des aktuellen Zuges
+     * @param zeitpunkt Zeitpunkt des Schusses in Nanosekunden
      */
     public boolean spielerschuss(Spielseite spielseite, int feld, long erwarteteZugnummer, long zeitpunkt)
     {
@@ -173,6 +216,8 @@ public final class Spiel
     /**
      * Führt den nächsten Computerschuss im Einzelspiel aus, sobald der Computer am Zug und seine Wartezeit
      * abgelaufen ist.
+     *
+     * @param zeitpunkt aktueller Zeitpunkt in Nanosekunden
      */
     public boolean computerschuss(long zeitpunkt)
     {
@@ -199,6 +244,12 @@ public final class Spiel
     /**
      * Simuliert ein Duell mit identischen Flottenaufstellungen und unabhängig gewählten Schwierigkeitsstufen.
      * Gibt {@code null} zurück, wenn nach Erreichen des Schusslimits kein Sieger feststeht.
+     *
+     * @param gastgeberStufe Schwierigkeitsgrad des Gastgebers
+     * @param gastStufe Schwierigkeitsgrad des Gastes
+     * @param flotte Schiffe der Flotte
+     * @param zufallsgenerator Zufallsquelle für die Auswahl
+     * @param schusslimit maximale Anzahl von Schüssen
      */
     static Spielseite spieleComputerduell(Schwierigkeitsgrad gastgeberStufe, Schwierigkeitsgrad gastStufe, List<Schiffsplatzierung> flotte,
                                           RandomGenerator zufallsgenerator, int schusslimit)
@@ -230,6 +281,11 @@ public final class Spiel
         return spiel.sieger;
     }
 
+    /**
+     * Ermittelt die verbleibende Wartezeit bis zum Computerschuss.
+     *
+     * @param zeitpunkt aktueller Zeitpunkt in Nanosekunden
+     */
     public long computerWartezeitMillis(long zeitpunkt)
     {
         return !mehrspieler && gestartet && !beendet && zugsteuerung.getAktiveSeite() == Spielseite.GUEST
@@ -267,12 +323,16 @@ public final class Spiel
 
     /**
      * Stellt die sichtbaren Daten aus Sicht eines Spielers zusammen und übergibt sie zur JSON-Ausgabe.
+     *
+     * @param sitzungsId Kennung der Sitzung des Betrachters
+     * @param spielseite Seite des Betrachters
+     * @param zeitpunkt aktueller Zeitpunkt in Nanosekunden
      */
-    public String spielzustand(String id, Spielseite spielseite, long zeitpunkt)
+    public String spielzustand(String sitzungsId, Spielseite spielseite, long zeitpunkt)
     {
         Spieler betrachter = spieler(spielseite);
         Spieler gegner = spieler(spielseite.andereSeite());
-        var stammdaten = new SpielzustandJson.Stammdaten(id, schwierigkeitsgrad.bezeichnung, mehrspieler ? "HUMAN" : "COMPUTER",
+        var stammdaten = new SpielzustandJson.Stammdaten(sitzungsId, schwierigkeitsgrad.bezeichnung, mehrspieler ? "HUMAN" : "COMPUTER",
                 betrachter.name, mehrspieler ? gegner.name : "Computer",
                 mehrspieler && !beendet ? zugsteuerung.restzeitMillis(zeitpunkt) : null);
         if (!gestartet)
@@ -352,6 +412,9 @@ public final class Spiel
      */
     private record WiedergabeTreffer(Spielseite zielseite, int feld, long zeitMillis, boolean versenkt)
     {
+        /**
+         * @param betrachter Seite, aus deren Sicht der Treffer dargestellt wird
+         */
         Wiedergabeansicht ansichtFuer(Spielseite betrachter)
         {
             return new Wiedergabeansicht(zielseite == betrachter, feld, zeitMillis, versenkt);

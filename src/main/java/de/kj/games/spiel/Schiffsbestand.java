@@ -12,6 +12,10 @@ final class Schiffsbestand
 {
     private final Map<Integer, Integer> anzahlJeLaenge;
 
+    /**
+     *
+     * @param schiffslaengen Längen der Schiffe
+     */
     Schiffsbestand(List<Integer> schiffslaengen)
     {
         Map<Integer, Integer> anzahl = new HashMap<>();
@@ -27,11 +31,19 @@ final class Schiffsbestand
         this.anzahlJeLaenge = Map.copyOf(anzahlJeLaenge);
     }
 
+    /**
+     *
+     * @param laenge Länge des Schiffes
+     */
     int anzahlZurLaenge(int laenge)
     {
         return anzahlJeLaenge.getOrDefault(laenge, 0);
     }
 
+    /**
+     *
+     * @param laenge Länge des Schiffes
+     */
     Schiffsbestand ohneSchiff(int laenge)
     {
         if (anzahlZurLaenge(laenge) == 0)

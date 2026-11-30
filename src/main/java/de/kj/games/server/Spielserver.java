@@ -31,6 +31,8 @@ public final class Spielserver
 
     /**
      * Bindet den Server an die Loopback-Adresse und registriert die Handler. Port 0 lässt das System einen freien Port wählen.
+     *
+     * @param port Port des HTTP-Servers; 0 wählt einen freien Port
      */
     static HttpServer erstelleServer(int port) throws IOException
     {
@@ -39,6 +41,9 @@ public final class Spielserver
 
     /**
      * Registriert die Spiel-API mit einer vorgegebenen monotonen Zeitquelle.
+     *
+     * @param port Port des HTTP-Servers; 0 wählt einen freien Port
+     * @param nanoZeit monotone Zeitquelle in Nanosekunden
      */
     static HttpServer erstelleServer(int port, LongSupplier nanoZeit) throws IOException
     {

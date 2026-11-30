@@ -25,6 +25,10 @@ final class SpielApiHandler implements HttpHandler
     private final Spieleinladungen spieleinladungen = new Spieleinladungen();
     private final LongSupplier nanoZeit;
 
+    /**
+     *
+     * @param nanoZeit monotone Zeitquelle in Nanosekunden
+     */
     SpielApiHandler(LongSupplier nanoZeit)
     {
         this.nanoZeit = nanoZeit;
@@ -33,6 +37,8 @@ final class SpielApiHandler implements HttpHandler
     /**
      * Ordnet eine Anfrage anhand von Pfad, HTTP-Methode und Sitzungs-ID einer Partie oder der Lobby zu. Der
      * synchronisierte Aufruf führt Spielaktionen und Sitzungsänderungen nacheinander aus.
+     *
+     * @param anfrage eingehende HTTP-Anfrage und zugehörige Antwort
      */
     @Override
     public synchronized void handle(HttpExchange anfrage) throws IOException

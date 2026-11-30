@@ -14,6 +14,11 @@ public final class Json
     {
     }
 
+    /**
+     * Setzt Text in Anführungszeichen und maskiert enthaltene Sonderzeichen.
+     *
+     * @param text zu maskierender Text
+     */
     public static String inAnfuehrungszeichen(String text)
     {
         return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
@@ -21,6 +26,10 @@ public final class Json
 
     /**
      * Wandelt Listenelemente in JSON um und verbindet sie durch Kommas.
+     *
+     * @param <T> Typ der Elemente
+     * @param elemente zu serialisierende Elemente
+     * @param toJson Funktion zur Serialisierung eines Elements
      */
     public static <T> String elementeToJson(Collection<T> elemente, Function<T, String> toJson)
     {

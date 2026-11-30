@@ -10,6 +10,10 @@ import static de.kj.games.spiel.Spielfeld.GROESSE;
  */
 public record Schiffsplatzierung(int startfeld, Ausrichtung ausrichtung, int laenge)
 {
+    /**
+     *
+     * @param versatz Abstand vom Startfeld entlang des Schiffes
+     */
     int feld(int versatz)
     {
         return startfeld + versatz * ausrichtung.schrittweite;
@@ -38,6 +42,8 @@ public record Schiffsplatzierung(int startfeld, Ausrichtung ausrichtung, int lae
     /**
      * Prüft den erforderlichen Abstand zu einer anderen Platzierung. Parallel ausgerichtete Schiffe dürfen in
      * unmittelbar benachbarten Reihen oder Spalten liegen.
+     *
+     * @param andere andere Feldmenge oder Platzierung
      */
     boolean istVertraeglichMitAnderemSchiff(Schiffsplatzierung andere)
     {
@@ -52,6 +58,8 @@ public record Schiffsplatzierung(int startfeld, Ausrichtung ausrichtung, int lae
 
     /**
      * Prüft, ob diese Platzierung mit allen anderen Schiffsplatzierungen verträglich ist.
+     *
+     * @param andereSchiffe zu prüfende Schiffsplatzierungen
      */
     boolean istVertraeglichMitAllen(List<Schiffsplatzierung> andereSchiffe)
     {
