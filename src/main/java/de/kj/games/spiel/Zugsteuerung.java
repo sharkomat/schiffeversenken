@@ -16,7 +16,7 @@ final class Zugsteuerung
     private static final long NANOS_PRO_MILLISEKUNDE = TimeUnit.MILLISECONDS.toNanos(1);
 
     private final long schussintervall;
-    private Spielseite aktiveSeite = Spielseite.HOST;
+    private Spielseite aktiveSeite = Spielseite.GASTGEBER;
     private long zugnummer;
     private long frist;
     private long gefechtBegonnenUm;
