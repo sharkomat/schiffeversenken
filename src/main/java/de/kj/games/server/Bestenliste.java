@@ -24,8 +24,8 @@ final class Bestenliste
     void erfasse(Spiel spiel)
     {
         if (!spiel.istBeendet() || !erfasstePartien.add(spiel)) return;
-        erfasseSeite(spiel, Spielseite.HOST);
-        if (spiel.istMehrspieler()) erfasseSeite(spiel, Spielseite.GUEST);
+        erfasseSeite(spiel, Spielseite.GASTGEBER);
+        if (spiel.istMehrspieler()) erfasseSeite(spiel, Spielseite.GAST);
     }
 
     private void erfasseSeite(Spiel spiel, Spielseite seite)

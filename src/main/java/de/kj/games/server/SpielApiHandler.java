@@ -126,7 +126,7 @@ final class SpielApiHandler implements HttpHandler
         }
         sitzungen.remove(vorherigeSitzungsId);
         String sitzungsId = UUID.randomUUID().toString();
-        Sitzung sitzung = new Sitzung(new Spiel(schwierigkeitsgrad, name, null, 0), Spielseite.HOST, sitzungsId);
+        Sitzung sitzung = new Sitzung(new Spiel(schwierigkeitsgrad, name, null, 0), Spielseite.GASTGEBER, sitzungsId);
         sitzungen.put(sitzungsId, sitzung);
         sendeJson(anfrage, 201, sitzung.spielzustand(nanoZeit.getAsLong()));
     }
@@ -332,8 +332,8 @@ final class SpielApiHandler implements HttpHandler
         }
         Spiel spiel = new Spiel(einladung.schwierigkeitsgrad(), einladung.gastgeberName(), name, zeitpunkt);
         String gastSitzungsId = UUID.randomUUID().toString();
-        sitzungen.put(einladung.gastgeberToken(), new Sitzung(spiel, Spielseite.HOST, einladung.gastgeberToken()));
-        Sitzung gast = new Sitzung(spiel, Spielseite.GUEST, gastSitzungsId);
+        sitzungen.put(einladung.gastgeberToken(), new Sitzung(spiel, Spielseite.GASTGEBER, einladung.gastgeberToken()));
+        Sitzung gast = new Sitzung(spiel, Spielseite.GAST, gastSitzungsId);
         sitzungen.put(gastSitzungsId, gast);
         sendeJson(anfrage, 201, gast.spielzustand(nanoZeit.getAsLong()));
     }

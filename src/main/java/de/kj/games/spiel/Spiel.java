@@ -105,7 +105,7 @@ public final class Spiel
 
     private Spieler spieler(Spielseite spielseite)
     {
-        return spielseite == Spielseite.HOST ? gastgeber : gast;
+        return spielseite == Spielseite.GASTGEBER ? gastgeber : gast;
     }
 
     /**
@@ -212,7 +212,7 @@ public final class Spiel
         {
             beendet = true;
             if (gastgeberOhneSchiffe != gastOhneSchiffe)
-                sieger = gastgeberOhneSchiffe ? Spielseite.GUEST : Spielseite.HOST;
+                sieger = gastgeberOhneSchiffe ? Spielseite.GAST : Spielseite.GASTGEBER;
         }
     }
 
@@ -258,9 +258,9 @@ public final class Spiel
      */
     public boolean computerschuss(long zeitpunkt)
     {
-        if (mehrspieler || !gestartet || beendet || zugsteuerung.getAktiveSeite() != Spielseite.GUEST
+        if (mehrspieler || !gestartet || beendet || zugsteuerung.getAktiveSeite() != Spielseite.GAST
                 || computerWartezeitMillis(zeitpunkt) > 0) return false;
-        computerschussAusfuehren(Spielseite.GUEST, computer, ThreadLocalRandom.current(), zeitpunkt);
+        computerschussAusfuehren(Spielseite.GAST, computer, ThreadLocalRandom.current(), zeitpunkt);
         return true;
     }
 
@@ -316,11 +316,11 @@ public final class Spiel
         for (int schuss = 0; schuss < schusslimit && !spiel.beendet; schuss++)
         {
             Spielseite amZug = spiel.zugsteuerung.getAktiveSeite();
-            spiel.computerschussAusfuehren(amZug, amZug == Spielseite.HOST ? gastgeberZielsuche : gastZielsuche, zufallsgenerator, 0);
+            spiel.computerschussAusfuehren(amZug, amZug == Spielseite.GASTGEBER ? gastgeberZielsuche : gastZielsuche, zufallsgenerator, 0);
         }
         if (!spiel.beendet) return new ComputerduellErgebnis(null, null, null);
-        return new ComputerduellErgebnis(spiel.sieger, spiel.punkte(Spielseite.HOST, gastgeberStufe),
-                spiel.punkte(Spielseite.GUEST, gastStufe));
+        return new ComputerduellErgebnis(spiel.sieger, spiel.punkte(Spielseite.GASTGEBER, gastgeberStufe),
+                spiel.punkte(Spielseite.GAST, gastStufe));
     }
 
     /**
@@ -341,7 +341,7 @@ public final class Spiel
      */
     public long computerWartezeitMillis(long zeitpunkt)
     {
-        return !mehrspieler && gestartet && !beendet && zugsteuerung.getAktiveSeite() == Spielseite.GUEST
+        return !mehrspieler && gestartet && !beendet && zugsteuerung.getAktiveSeite() == Spielseite.GAST
                 ? zugsteuerung.restzeitMillis(zeitpunkt) : 0;
     }
 
@@ -443,12 +443,12 @@ public final class Spiel
      */
     public enum Spielseite
     {
-        HOST,
-        GUEST;
+        GASTGEBER,
+        GAST;
 
         Spielseite andereSeite()
         {
-            return this == HOST ? GUEST : HOST;
+            return this == GASTGEBER ? GAST : GASTGEBER;
         }
     }
 

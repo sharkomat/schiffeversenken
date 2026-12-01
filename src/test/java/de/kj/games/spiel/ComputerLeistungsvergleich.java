@@ -70,7 +70,7 @@ public final class ComputerLeistungsvergleich
             if (ergebnis.sieger() == null) continue;
             punkteErste += ersteBeginnt ? ergebnis.gastgeberPunkte() : ergebnis.gastPunkte();
             punkteZweite += ersteBeginnt ? ergebnis.gastPunkte() : ergebnis.gastgeberPunkte();
-            if ((ergebnis.sieger() == Spiel.Spielseite.HOST) == ersteBeginnt) siegeErste++;
+            if ((ergebnis.sieger() == Spiel.Spielseite.GASTGEBER) == ersteBeginnt) siegeErste++;
             else siegeZweite++;
         }
         int beendet = siegeErste + siegeZweite;
