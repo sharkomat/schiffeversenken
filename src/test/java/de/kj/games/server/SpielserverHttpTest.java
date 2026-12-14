@@ -13,6 +13,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Pattern;
@@ -46,12 +47,36 @@ class SpielserverHttpTest
         var gast = sendeAnfrage("POST", "/api/requests/" + id + "/join", null, "Gast");
         String gastId = zeichenkettenfeld(gast.body(), "id");
         nanoTime.addAndGet(Duration.ofSeconds(60).toNanos());
+        LocalDate datumVorher = LocalDate.now();
         var zustand = sendeAnfrage("GET", "/api/game", gastgeberId, null);
         assertTrue(zustand.body().contains("\"points\":0,\"opponentPoints\":0"));
         sendeAnfrage("GET", "/api/game", gastId, null);
         String liste = sendeAnfrage("GET", "/api/leaderboard", null, null).body();
-        assertEquals("{\"entries\":[{\"name\":\"Kai\",\"difficulty\":\"Mittel\",\"points\":0},"
-                + "{\"name\":\"Gast\",\"difficulty\":\"Mittel\",\"points\":0}]}", liste);
+        LocalDate datumNachher = LocalDate.now();
+        String datum = zeichenkettenfeld(liste, "date");
+        assertTrue(datum.equals(datumVorher.toString()) || datum.equals(datumNachher.toString()));
+        assertEquals("{\"entries\":[{\"name\":\"Kai\",\"difficulty\":\"Mittel\",\"points\":0,\"date\":\""
+                + datum + "\"},{\"name\":\"Gast\",\"difficulty\":\"Mittel\",\"points\":0,\"date\":\""
+                + datum + "\"}]}", liste);
+    }
+
+    /** Gleiche Namen erscheinen nur einmal; unterschiedliche Großschreibung bleibt getrennt. */
+    @Test
+    void bestenlisteUnterscheidetExakteNamen() throws IOException, InterruptedException
+    {
+        var einladung = sendeAnfrage("POST", "/api/requests", null, "MITTEL\nKai");
+        String id = zeichenkettenfeld(einladung.body(), "id");
+        sendeAnfrage("POST", "/api/requests/" + id + "/join", null, "Kai");
+        nanoTime.addAndGet(Duration.ofSeconds(60).toNanos());
+        sendeAnfrage("GET", "/api/game", zeichenkettenfeld(einladung.body(), "token"), null);
+        var zweiteEinladung = sendeAnfrage("POST", "/api/requests", null, "MITTEL\nkai");
+        String zweiteId = zeichenkettenfeld(zweiteEinladung.body(), "id");
+        sendeAnfrage("POST", "/api/requests/" + zweiteId + "/join", null, "Gast");
+        nanoTime.addAndGet(Duration.ofSeconds(60).toNanos());
+        sendeAnfrage("GET", "/api/game", zeichenkettenfeld(zweiteEinladung.body(), "token"), null);
+        String liste = sendeAnfrage("GET", "/api/leaderboard", null, null).body();
+        assertEquals(1, liste.split("\"name\":\"Kai\"", -1).length - 1);
+        assertTrue(liste.contains("\"name\":\"kai\""));
     }
 
     /** Der Name eines Einzelspielers wird bereits beim Erstellen an den Server übergeben. */

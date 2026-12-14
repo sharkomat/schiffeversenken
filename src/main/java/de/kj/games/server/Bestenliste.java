@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
+import java.time.LocalDate;
 
 /** Verwaltet die Ergebnisse abgeschlossener Partien im Arbeitsspeicher.
  * AI generated
@@ -24,13 +25,22 @@ final class Bestenliste
     void erfasse(Spiel spiel)
     {
         if (!spiel.istBeendet() || !erfasstePartien.add(spiel)) return;
-        erfasseSeite(spiel, Spielseite.GASTGEBER);
-        if (spiel.istMehrspieler()) erfasseSeite(spiel, Spielseite.GAST);
+        LocalDate datum = LocalDate.now();
+        erfasseSeite(spiel, Spielseite.GASTGEBER, datum);
+        if (spiel.istMehrspieler()) erfasseSeite(spiel, Spielseite.GAST, datum);
     }
 
-    private void erfasseSeite(Spiel spiel, Spielseite seite)
+    private void erfasseSeite(Spiel spiel, Spielseite seite, LocalDate datum)
     {
-        eintraege.add(new Eintrag(spiel.spielername(seite), spiel.schwierigkeitsbezeichnung(), spiel.punkte(seite)));
+        Eintrag neuerEintrag = new Eintrag(spiel.spielername(seite), spiel.schwierigkeitsbezeichnung(),
+                spiel.punkte(seite), datum);
+        Eintrag bisher = eintraege.stream()
+                .filter(eintrag -> eintrag.name().equals(neuerEintrag.name()))
+                .findFirst()
+                .orElse(null);
+        if (bisher != null && bisher.punkte() >= neuerEintrag.punkte()) return;
+        eintraege.remove(bisher);
+        eintraege.add(neuerEintrag);
         eintraege.sort(Comparator.comparingInt(Eintrag::punkte).reversed());
     }
 
@@ -46,15 +56,17 @@ final class Bestenliste
      * @param name Name des Spielers
      * @param schwierigkeit Bezeichnung der Schwierigkeitsstufe
      * @param punkte erreichte Punktzahl
+     * @param datum Datum des Spielendes
      *
      * AI generated
      */
-    private record Eintrag(String name, String schwierigkeit, int punkte)
+    private record Eintrag(String name, String schwierigkeit, int punkte, LocalDate datum)
     {
         private String toJson()
         {
-            return "{\"name\":%s,\"difficulty\":%s,\"points\":%d}"
-                    .formatted(Json.inAnfuehrungszeichen(name), Json.inAnfuehrungszeichen(schwierigkeit), punkte);
+            return "{\"name\":%s,\"difficulty\":%s,\"points\":%d,\"date\":%s}"
+                    .formatted(Json.inAnfuehrungszeichen(name), Json.inAnfuehrungszeichen(schwierigkeit), punkte,
+                            Json.inAnfuehrungszeichen(datum.toString()));
         }
     }
 }

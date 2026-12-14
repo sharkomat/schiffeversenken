@@ -1,4 +1,4 @@
-import {erstelleAbspann} from "./abspann.js";
+﻿import {erstelleAbspann} from "./abspann.js";
 
 const size = 10;
 const rows = "ABCDEFGHIJ";
@@ -248,7 +248,7 @@ function fleetShipContent(type, visibleHits) {
 
 function shipHits(board, {type, start, direction}) {
     const step = direction === "VERTICAL" ? size : 1;
-    return Array.from({length: type.length}, (_, offset) => board[start + offset * step] === "h");
+    return Array.from({length: type.length}, (_, offset) => board[start + offset * step] === "t");
 }
 
 function renderFleets() {
@@ -627,7 +627,8 @@ async function aktualisiereBestenliste() {
         document.querySelector("#leaderboard-error").textContent = "";
         document.querySelector("#leaderboard-list").replaceChildren(...entries.map((entry, index) => {
             const row = document.createElement("tr");
-            for (const value of [index + 1, entry.name, entry.difficulty, entry.points]) {
+            for (const value of [index + 1, entry.name, entry.difficulty, entry.points,
+                entry.date.split("-").reverse().join(".")]) {
                 const cell = document.createElement("td");
                 cell.textContent = value;
                 row.append(cell);

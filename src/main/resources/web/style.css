@@ -194,6 +194,10 @@ html:has(.result-dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }
 .requests-panel th:first-child { width: 28%; }
 .requests-panel th:last-child { width: 27%; }
 .requests-panel td { border-top: 1px solid var(--outline); }
+.requests-panel:has(#leaderboard-table) { min-width: 0; overflow-x: auto; }
+#leaderboard-table { table-layout: auto; }
+#leaderboard-table th:first-child, #leaderboard-table th:last-child { width: auto; }
+#leaderboard-table th, #leaderboard-table td:last-child { white-space: nowrap; }
 .requests-panel td:nth-child(3), .countdown { font-variant-numeric: tabular-nums; }
 .requests-panel .setup-button { max-width: 100%; padding: .4rem; overflow-wrap: anywhere; }
 .countdown { margin: .35rem 0; color: var(--muted); }
