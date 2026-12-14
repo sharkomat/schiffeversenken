@@ -20,13 +20,8 @@ function kopiereDatei(string $quelle, string $ziel): void
 
 $wurzel = dirname(__DIR__);
 $ziel = $wurzel . '/target/php-site';
-$web = $wurzel . '/src/main/resources/web';
 $sounds = __DIR__ . '/sounds';
-foreach (['index.html', 'style.css', 'game.js', 'abspann.js'] as $datei)
-{
-    kopiereDatei($web . '/' . $datei, $ziel . '/' . $datei);
-}
-foreach (['.htaccess', 'index.php'] as $datei)
+foreach (['index.html', 'style.css', 'game.js', 'abspann.js', '.htaccess', 'index.php'] as $datei)
 {
     kopiereDatei(__DIR__ . '/public/' . $datei, $ziel . '/' . $datei);
 }

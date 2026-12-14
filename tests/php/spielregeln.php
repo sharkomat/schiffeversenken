@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require dirname(__DIR__, 3) . '/php/app/start.php';
+require dirname(__DIR__, 2) . '/php/app/start.php';
 
 function gleich(mixed $erwartet, mixed $wert, string $szenario): void
 {

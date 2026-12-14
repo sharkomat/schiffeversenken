@@ -1,6 +1,6 @@
 # Schiffeversenken mit PHP
 
-Der Spielserver läuft mit PHP 8.4 (64 Bit) und PDO. Für MariaDB 11.8 wird `pdo_mysql` benötigt, für die lokale SQLite-Datei `pdo_sqlite`. Java 21 und Maven werden für die JUnit-Tests benötigt. Die Java-Implementierung dient als Verhaltensreferenz.
+Der Spielserver läuft mit PHP 8.4 (64 Bit) und PDO. Für MariaDB 11.8 wird `pdo_mysql` benötigt, für die lokale SQLite-Datei `pdo_sqlite`.
 
 ## Lokal starten
 
@@ -46,22 +46,18 @@ Erstellung und Beitritt liefern `201`, andere erfolgreiche Anfragen `200`. Ungü
 
 ## Tests
 
+Die Browser- und HTTP-Tests verwenden Node.js. Wenn PHP außerhalb von `PATH` liegt, kann für den HTTP-Test `PHP_SPIEL_TEST` auf die ausführbare PHP-Datei gesetzt werden.
+
 ```powershell
-java -version
-mvn test
-$env:PHP_SPIEL_TEST = (Get-Command php).Source
-mvn test
-php src/test/php/spielregeln.php
-node --test src/test/php/mehrprozess.test.cjs
-node --test src/test/js/*.test.cjs
+php tests/php/spielregeln.php
+node --test tests/php/mehrprozess.test.cjs
+node --test "tests/js/*.test.cjs"
 ```
 
-Mit `PHP_SPIEL_TEST` starten die 14 JUnit-HTTP-Tests PHP mit jeweils eigener SQLite-Datei und Testuhr unter dem vollständigen Unterpfad. Die übrigen JUnit-Tests prüfen die Java-Referenz. Der Mehrprozess-Test prüft parallele Anfragen und Wiederanläufe mit einer gemeinsamen Datenbank. Für einen Durchlauf mit MariaDB kann `SCHIFFE_TEST_DB_KONFIG` auf eine private Konfigurationsdatei mit `dsn`, `user` und `password` für eine **eigene leere Testdatenbank** gesetzt werden. Der Test legt darin Tabellen an und führt die Bereinigung aus.
-
-Als Ausgangsstand wurde am 14.12.2026 ein sauberer Arbeitsbaum auf `main` (`85ed4bb`) geprüft. Unter Temurin 21.0.13.1 waren alle 34 JUnit-Tests erfolgreich. Die zwei Browsermodultests scheiterten zunächst an einem fehlenden Punktestand-Element im Test-DOM und am alten erwarteten Startaufruf. Beide Fixtures decken jetzt den aktuellen Browserstand ab.
+Der Mehrprozess-Test prüft parallele Anfragen und Wiederanläufe mit einer gemeinsamen Datenbank. Für einen Durchlauf mit MariaDB kann `SCHIFFE_TEST_DB_KONFIG` auf eine private Konfigurationsdatei mit `dsn`, `user` und `password` für eine **eigene leere Testdatenbank** gesetzt werden. Der Test legt darin Tabellen an und führt die Bereinigung aus.
 
 ## Paket für P08.3
 
-`php php/paket.php` stellt in `target/php-site/` HTML, CSS, JS, die verwendeten SVG- und Audiodateien, den PHP-Einstieg `index.php` und dessen `server/`-Ordner zusammen. Beim späteren Deployment den Inhalt einschließlich beider `.htaccess`-Dateien nach `/Apps/schiffeversenken/` übertragen. Apache benötigt die PHP-Ausführung und Rewrite-Regeln für `api/`. `server/.htaccess` sperrt direkte HTTP-Zugriffe auf Anwendungsdateien.
+`php php/paket.php` stellt die Dateien aus `php/public/`, die verwendeten SVG- und Audiodateien sowie die Anwendungsdateien für den `server/`-Ordner in `target/php-site/` zusammen. Beim späteren Deployment den Inhalt einschließlich beider `.htaccess`-Dateien nach `/Apps/schiffeversenken/` übertragen. Apache benötigt die PHP-Ausführung und Rewrite-Regeln für `api/`. `server/.htaccess` sperrt direkte HTTP-Zugriffe auf Anwendungsdateien.
 
 Die Zugangsdaten der eigenen MariaDB in `/Apps/private/schiffeversenken.php` im bereits HTTP-gesperrten Verzeichnis hinterlegen. Dort `basispfad` auf `/Apps/schiffeversenken` setzen. Der bestehende Apache-Zugangsschutz von `/Apps/` gilt für den Online-Zwischenstand. Migration, Tests, lokale Datenbanken und Zugangsdaten liegen außerhalb des Webpakets.

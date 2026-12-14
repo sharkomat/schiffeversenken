@@ -59,7 +59,7 @@ test("Abspann zeigt das Ergebnis und wiederholt Treffer und Siegermusik", async 
         if (vorherigesDokument === undefined) delete globalThis.document;
         else globalThis.document = vorherigesDokument;
     });
-    const {erstelleAbspann} = await import("../../main/resources/web/abspann.js");
+    const {erstelleAbspann} = await import("../../php/public/abspann.js");
     const abspann = erstelleAbspann({
         spielfeldgroesse: 10, getAudioContext: () => audio,
         bereiteTonVor: () => tonVorbereitet++,

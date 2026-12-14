@@ -17,12 +17,11 @@ Schiffeversenken läuft lokal im Browser mit einem PHP-8.4-Spielserver. Die folg
 
 | Testbefehl | Prüft |
 | --- | --- |
-| `php src/test/php/spielregeln.php` | PHP-Regeln für Platzierung, Beschuss, Fristen, Gedächtnis, Computerziele und Punkte |
-| `node --test src/test/php/mehrprozess.test.cjs` | PHP-API über mehrere Prozesse, parallele Beitritte und Schüsse, Wiederanlauf, Unterpfad sowie Rangliste |
-| `node --test "src/test/js/*.test.cjs"` | Browserlogik für Spielstart und Abspann |
-| `mvn test` mit gesetztem `PHP_SPIEL_TEST` | Startet PHP mit einer isolierten SQLite-Datenbank für die 14 JUnit-HTTP-Tests |
+| `php tests/php/spielregeln.php` | PHP-Regeln für Platzierung, Beschuss, Fristen, Gedächtnis, Computerziele und Punkte |
+| `node --test tests/php/mehrprozess.test.cjs` | PHP-API über mehrere Prozesse, parallele Beitritte und Schüsse, Wiederanlauf, Unterpfad sowie Rangliste |
+| `node --test "tests/js/*.test.cjs"` | Browserlogik für Spielstart und Abspann |
 
-Für den JUnit-Lauf Java 21 verwenden und `PHP_SPIEL_TEST` auf das PHP-Programm setzen, in PowerShell etwa mit `$env:PHP_SPIEL_TEST = (Get-Command php).Source`. Ohne die Variable laufen die JUnit-HTTP-Tests gegen die Java-Referenz. Die übrigen 20 JUnit-Tests prüfen die Java-Regeln. Im Browser werden Platzierung per Ziehen, Zwei-Spieler-Ablauf, Grafiken, Ton und Abspann zusätzlich geprüft.
+Im Browser werden Platzierung per Ziehen, Zwei-Spieler-Ablauf, Grafiken, Ton und Abspann zusätzlich geprüft.
 
 ## Stufe 1 · Erste spielbare Browserfassung
 

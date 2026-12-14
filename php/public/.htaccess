@@ -6,4 +6,4 @@ AddType audio/wav .wav
 AddType audio/mpeg .mp3
 
 RewriteEngine On
-RewriteRule ^api(?:/|$) index.php [END]
+RewriteRule ^api/ /Apps/schiffeversenken/index.php [L]

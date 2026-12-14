@@ -52,7 +52,7 @@ test('Gegen Computer spielen öffnet die Schiffsaufstellung', async t => {
         });
     });
 
-    await import('../../main/resources/web/game.js');
+    await import('../../php/public/game.js');
     assert.equal(finde('#start-screen').hidden, false);
     assert.equal(finde('#setup-screen').hidden, true);
 

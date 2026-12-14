@@ -95,7 +95,7 @@ test('Parallele Beitritte und Züge, Persistenz, Fristen, Replay und Bestenliste
     const ordner = await mkdtemp(resolve('target/php-mehrprozess-'));
     const env = {
         ...process.env,
-        SCHIFFE_KONFIG: resolve('src/test/php/konfiguration.php'),
+        SCHIFFE_KONFIG: resolve(__dirname, 'konfiguration.php'),
         SCHIFFE_TEST_ORDNER: ordner,
     };
     const uhr = ms => writeFile(resolve(ordner, 'uhr'), String(startzeit + ms));
