@@ -6,12 +6,14 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
@@ -34,8 +36,12 @@ class SpielserverHttpTest
             "0 11 HORIZONTAL", "1 38 VERTICAL", "2 40 VERTICAL", "3 83 HORIZONTAL", "4 8 HORIZONTAL");
 
     private HttpServer server;
+    private PhpTestserver phpServer;
     private HttpClient client;
     private final AtomicLong nanoTime = new AtomicLong();
+
+    @TempDir
+    Path testOrdner;
 
     /** Eine abgelaufene Partie erscheint für beide Menschen genau einmal in der Bestenliste. */
     @Test
@@ -49,15 +55,18 @@ class SpielserverHttpTest
         nanoTime.addAndGet(Duration.ofSeconds(60).toNanos());
         LocalDate datumVorher = LocalDate.now();
         var zustand = sendeAnfrage("GET", "/api/game", gastgeberId, null);
-        assertTrue(zustand.body().contains("\"points\":0,\"opponentPoints\":0"));
+        assertEquals(0, ganzzahlfeld(zustand.body(), "points"));
+        assertEquals(0, ganzzahlfeld(zustand.body(), "opponentPoints"));
         sendeAnfrage("GET", "/api/game", gastId, null);
         String liste = sendeAnfrage("GET", "/api/leaderboard", null, null).body();
         LocalDate datumNachher = LocalDate.now();
         String datum = zeichenkettenfeld(liste, "date");
         assertTrue(datum.equals(datumVorher.toString()) || datum.equals(datumNachher.toString()));
-        assertEquals("{\"entries\":[{\"name\":\"Kai\",\"difficulty\":\"Mittel\",\"points\":0,\"date\":\""
-                + datum + "\"},{\"name\":\"Gast\",\"difficulty\":\"Mittel\",\"points\":0,\"date\":\""
-                + datum + "\"}]}", liste);
+        assertTrue(liste.contains("\"name\":\"Kai\""));
+        assertTrue(liste.contains("\"name\":\"Gast\""));
+        assertEquals(2, liste.split("\"points\"\\s*:\\s*0", -1).length - 1);
+        assertEquals(2, liste.split("\"difficulty\"\\s*:\\s*\"Mittel\"", -1).length - 1);
+        assertEquals(2, liste.split(Pattern.quote(datum), -1).length - 1);
     }
 
     /** Gleiche Namen erscheinen nur einmal; unterschiedliche Großschreibung bleibt getrennt. */
@@ -88,19 +97,32 @@ class SpielserverHttpTest
     }
 
     @BeforeEach
-    void serverStarten() throws IOException
+    void serverStarten() throws IOException, InterruptedException
     {
-        server = Spielserver.erstelleServer(0, nanoTime::get);
-        server.start();
         client = HttpClient.newHttpClient();
+        String php = System.getenv("PHP_SPIEL_TEST");
+        if (php != null && !php.isBlank())
+        {
+            phpServer = new PhpTestserver(php, testOrdner);
+            phpServer.starte(client);
+        }
+        else
+        {
+            server = Spielserver.erstelleServer(0, nanoTime::get);
+            server.start();
+        }
     }
 
     @AfterEach
-    void serverStoppen()
+    void serverStoppen() throws InterruptedException
     {
         if (server != null)
         {
             server.stop(0);
+        }
+        if (phpServer != null)
+        {
+            phpServer.close();
         }
         if (client != null)
         {
@@ -257,7 +279,7 @@ class SpielserverHttpTest
         var abspann = client.send(erstelleAnfrage("/abspann.js").build(), HttpResponse.BodyHandlers.ofString());
 
         assertEquals(200, seite.statusCode());
-        assertTrue(seite.body().contains("<script type=\"module\" src=\"/game.js\">"));
+        assertTrue(seite.body().contains("<script type=\"module\" src=\"./game.js\">"));
         assertEquals(200, skript.statusCode());
         assertEquals("text/javascript; charset=utf-8", skript.headers().firstValue("Content-Type").orElseThrow());
         assertTrue(skript.body().contains("import {erstelleAbspann} from \"./abspann.js\";"));
@@ -289,13 +311,19 @@ class SpielserverHttpTest
 
     private HttpRequest.Builder erstelleAnfrage(String pfad)
     {
-        return HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.getAddress().getPort() + pfad))
+        URI uri = phpServer == null
+                ? URI.create("http://127.0.0.1:" + server.getAddress().getPort() + pfad) : phpServer.uri(pfad);
+        return HttpRequest.newBuilder(uri)
                 .timeout(Duration.ofSeconds(5));
     }
 
     private HttpResponse<String> sendeAnfrage(String methode, String pfad, String sitzungsId, String inhalt)
             throws IOException, InterruptedException
     {
+        if (phpServer != null)
+        {
+            phpServer.setzeUhr(nanoTime.get());
+        }
         var anfrageBuilder = erstelleAnfrage(pfad);
         if (sitzungsId != null)
         {

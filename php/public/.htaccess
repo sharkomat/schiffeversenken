@@ -1,0 +1,9 @@
+Options -Indexes
+DirectoryIndex index.html
+AddType text/javascript .js
+AddType image/svg+xml .svg
+AddType audio/wav .wav
+AddType audio/mpeg .mp3
+
+RewriteEngine On
+RewriteRule ^api(?:/|$) index.php [END]

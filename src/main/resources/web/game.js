@@ -507,7 +507,7 @@ placementGrid.addEventListener("drop", event => {
 
 async function request(path, method = "POST", body, id = game?.id) {
     const headers = id ? {"X-Game-Id": id} : {};
-    const response = await fetch("/api/" + path, {method, headers, body});
+    const response = await fetch("./api/" + path, {method, headers, body});
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
     result.receivedAt = performance.now();
@@ -583,7 +583,6 @@ function renderLobby() {
 async function refreshLobby() {
     if (!showingStart || lobbyLoading) return;
     lobbyLoading = true;
-    void aktualisiereBestenliste();
     const requestedAt = performance.now();
     const ticket = lobbyTicket;
     try {
@@ -619,6 +618,7 @@ async function refreshLobby() {
 }
 
 async function aktualisiereBestenliste() {
+    if (!showingStart) return;
     try {
         const {entries} = await request("leaderboard", "GET");
         const table = document.querySelector("#leaderboard-table");
@@ -689,7 +689,12 @@ function prepareShotAudio() {
 
 function loadGameSound(name) {
     if (!gameSounds.has(name)) {
-        const sound = fetch("/sounds/" + name + ".wav", {signal: AbortSignal.timeout(2500)})
+        const wav = "./sounds/" + name + ".wav";
+        const antwort = name === "result-win"
+            ? fetch("./sounds/result-win.mp3", {signal: AbortSignal.timeout(2500)})
+                .then(response => response.status === 404 ? fetch(wav, {signal: AbortSignal.timeout(2500)}) : response)
+            : fetch(wav, {signal: AbortSignal.timeout(2500)});
+        const sound = antwort
             .then(response => {
                 if (!response.ok) throw new Error("Sound unavailable");
                 return response.arrayBuffer();
@@ -717,7 +722,7 @@ async function playShotSound(shot) {
     const variants = sunk ? sosVariants : shotSoundVariants[category];
     const variant = variants[Math.floor(Math.random() * variants.length)];
     const name = sunk ? variant : category + "-" + variant;
-    const fallback = sunk ? sosVariants[0] : category;
+    const fallback = sunk ? sosVariants[0] : category === "hit" ? "hit-01" : "water";
     try {
         const buffer = await loadGameSound(name).catch(error => {
             if (name === fallback) throw error;
@@ -847,6 +852,7 @@ finish.addEventListener("click", () => run(async () => {
 }));
 play.addEventListener("click", () => {
     showingStart = true;
+    void aktualisiereBestenliste();
     render();
     void refreshLobby();
 });
@@ -859,5 +865,7 @@ resume.addEventListener("click", () => {
 });
 render();
 void refreshLobby();
-setInterval(refreshLobby, 1000);
-setInterval(pollMatch, 300);
+void aktualisiereBestenliste();
+setInterval(refreshLobby, 2000);
+setInterval(aktualisiereBestenliste, 15000);
+setInterval(pollMatch, 600);

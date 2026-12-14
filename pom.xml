@@ -35,17 +35,18 @@
                 <directory>src/main/resources</directory>
             </resource>
             <resource>
-                <directory>Dokumente/Schiffsbilder/Vektoren</directory>
+                <directory>php/schiffsbilder</directory>
                 <targetPath>web/ships</targetPath>
                 <includes>
                     <include>*.svg</include>
                 </includes>
             </resource>
             <resource>
-                <directory>Dokumente/Sounds/sos</directory>
-                <targetPath>web/sounds/sos</targetPath>
+                <directory>php/sounds</directory>
+                <targetPath>web/sounds</targetPath>
                 <includes>
-                    <include>SOS-*.wav</include>
+                    <include>*.wav</include>
+                    <include>sos/SOS-*.wav</include>
                 </includes>
             </resource>
         </resources>

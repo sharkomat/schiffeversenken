@@ -55,7 +55,7 @@ Während der Partie zeigt das eigene Raster alle eigenen [Schiffsbilder im SVG-F
 
 Nach Spielende steht „Gewonnen“, „Verloren“ oder „Unentschieden“ über der Wasserlinie. Alle eingesetzten Schiffe erscheinen zu Beginn. Die gegnerische Flotte fährt vom linken Rand ein, die eigene vom rechten. Innerhalb von 15 Sekunden erscheinen die Schiffstreffer in ihrer tatsächlichen Reihenfolge als Flammen auf den jeweils getroffenen Abschnitten.
 
-Beim Sieg begleitet eine Fanfare mit kräftigen Bläserklängen den Abspann. Sie läuft einmal und blendet beim Schließen der Ergebnisansicht aus. „Abspann erneut abspielen“ startet die Animation und beim Sieg auch die Musik von vorn. Niederlagen und Unentschieden haben derzeit keine Abspannmusik.
+Beim Sieg begleitet Musik den Abspann. Sie läuft einmal und blendet am Anfang und Ende jeweils 1,2 Sekunden. Beim Schließen der Ergebnisansicht blendet sie ebenfalls aus. „Abspann erneut abspielen“ startet die Animation und beim Sieg auch die Musik von vorn. Niederlagen und Unentschieden haben derzeit keine Abspannmusik.
 
 Unter Windows kann `%LOCALAPPDATA%/Schiffeversenken/result-win.wav` die mitgelieferte Fanfare lokal ersetzen. Die optionale Datei liegt außerhalb des Projekts und wird vom lokalen Spielserver verwendet.
 

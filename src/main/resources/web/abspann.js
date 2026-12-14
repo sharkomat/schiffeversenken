@@ -3,6 +3,8 @@
  */
 export function erstelleAbspann({spielfeldgroesse, getAudioContext, bereiteTonVor, ladeTon}) {
     const siegermusikDatei = "result-win";
+    const blenddauer = 1.2;
+    const lautstaerke = .45;
     const resultDialog = document.querySelector("#result-dialog");
     const resultReplay = document.querySelector("#result-replay");
     const resultHeading = document.querySelector("#result-heading");
@@ -134,7 +136,10 @@ export function erstelleAbspann({spielfeldgroesse, getAudioContext, bereiteTonVo
             if (!resultDialog.open || playback !== resultPlayback) return;
             const source = audioContext.createBufferSource();
             const volume = audioContext.createGain();
-            volume.gain.value = .45;
+            const beginn = audioContext.currentTime;
+            const ende = beginn + buffer.duration;
+            const dauer = Math.min(blenddauer, buffer.duration / 2);
+            planeLautstaerke(volume.gain, beginn, {ende, dauer});
             source.buffer = buffer;
             source.connect(volume).connect(audioContext.destination);
             source.addEventListener("ended", () => {
@@ -142,21 +147,33 @@ export function erstelleAbspann({spielfeldgroesse, getAudioContext, bereiteTonVo
                 source.disconnect();
                 volume.disconnect();
             }, {once: true});
-            resultMusic = {source, volume};
-            source.start();
+            resultMusic = {source, volume, beginn, ende, dauer};
+            source.start(beginn);
         } catch {
             // The result is still available when audio playback fails.
         }
     }
 
+    function planeLautstaerke(gain, beginn, {ende, dauer}) {
+        gain.setValueAtTime(0, beginn);
+        gain.linearRampToValueAtTime(lautstaerke, beginn + dauer);
+        gain.setValueAtTime(lautstaerke, ende - dauer);
+        gain.linearRampToValueAtTime(0, ende);
+    }
+
     function stoppeSiegermusik() {
         resultPlayback++;
         if (!resultMusic) return;
-        const {source, volume} = resultMusic;
+        const {source, volume, beginn, ende, dauer} = resultMusic;
         resultMusic = undefined;
-        const now = getAudioContext().currentTime;
-        volume.gain.setTargetAtTime(0, now, .035);
-        source.stop(now + .18);
+        const jetzt = getAudioContext().currentTime;
+        if (jetzt >= ende) return;
+        const aktuelleLautstaerke = lautstaerke * Math.min(1, (jetzt - beginn) / dauer, (ende - jetzt) / dauer);
+        const ausblendende = Math.min(ende, jetzt + blenddauer);
+        volume.gain.cancelScheduledValues(jetzt);
+        volume.gain.setValueAtTime(aktuelleLautstaerke, jetzt);
+        volume.gain.linearRampToValueAtTime(0, ausblendende);
+        source.stop(ausblendende);
     }
 
     resultDialog.addEventListener("close", stoppeSiegermusik);

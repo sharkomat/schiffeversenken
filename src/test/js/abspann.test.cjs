@@ -27,17 +27,29 @@ test("Abspann zeigt das Ergebnis und wiederholt Treffer und Siegermusik", async 
     const replay = new Element();
     const heading = new Element();
     const fleet = new Element();
-    const elements = {'#result-dialog': dialog, '#result-replay': replay, '#result-heading': heading, '#result-fleet': fleet};
+    const points = new Element();
+    const elements = {
+        '#result-dialog': dialog, '#result-replay': replay, '#result-heading': heading, '#result-fleet': fleet,
+        '#result-points': points
+    };
     let starts = 0;
-    let stops = 0;
+    const stopZeiten = [];
+    const lautstaerken = [];
     let tonVorbereitet = 0;
     const audio = {
         state: 'running', currentTime: 0, destination: {},
         createBufferSource: () => ({
             addEventListener() {}, connect(node) { return node; }, disconnect() {},
-            start() { starts++; }, stop() { stops++; }
+            start() { starts++; }, stop(zeit) { stopZeiten.push(zeit); }
         }),
-        createGain: () => ({gain: {setTargetAtTime() {}}, connect() {}, disconnect() {}})
+        createGain: () => ({
+            gain: {
+                setValueAtTime(wert, zeit) { lautstaerken.push(['set', wert, zeit]); },
+                linearRampToValueAtTime(wert, zeit) { lautstaerken.push(['ramp', wert, zeit]); },
+                cancelScheduledValues(zeit) { lautstaerken.push(['cancel', zeit]); }
+            },
+            connect() {}, disconnect() {}
+        })
     };
     const sounds = [];
     const document = {querySelector: selector => elements[selector], createElement: () => new Element()};
@@ -51,11 +63,12 @@ test("Abspann zeigt das Ergebnis und wiederholt Treffer und Siegermusik", async 
     const abspann = erstelleAbspann({
         spielfeldgroesse: 10, getAudioContext: () => audio,
         bereiteTonVor: () => tonVorbereitet++,
-        ladeTon: async name => { sounds.push(name); return {}; }
+        ladeTon: async name => { sounds.push(name); return {duration: 22}; }
     });
     const ship = (start, name) => ({start, direction: 'HORIZONTAL', type: {name, length: 2, image: 'test.svg'}});
     const spielstand = {
         id: '1', finished: true, winner: 'PLAYER', ownFleet: [ship(20, 'Eigenes Schiff')],
+        playerName: 'Kai', opponentName: 'Computer', points: 884, opponentPoints: 123,
         sunk: [ship(8, 'Versenktes Schiff')], revealed: [ship(30, 'Überlebendes Schiff')],
         replayHits: [{own: false, cell: 8, timeMillis: 500, sunk: false},
             {own: false, cell: 9, timeMillis: 500, sunk: true}]
@@ -64,25 +77,35 @@ test("Abspann zeigt das Ergebnis und wiederholt Treffer und Siegermusik", async 
     await new Promise(setImmediate);
     assert.equal(dialog.open, true);
     assert.equal(heading.textContent, 'Gewonnen');
+    assert.equal(points.textContent, 'Computer: 123 Punkte · Kai: 884 Punkte');
     assert.equal(fleet.children.length, 3);
     assert.ok('data-sunk' in fleet.children[0].attributes);
     assert.equal(fleet.children[0].children[0].style['--sink-time'], '15700ms');
     const markers = fleet.children[0].children[0].children[1].children;
     assert.deepEqual(markers.map(marker => marker.style['--hit-time']), ['900ms', '15000ms']);
     assert.equal(starts, 1);
+    assert.deepEqual(lautstaerken, [
+        ['set', 0, 0], ['ramp', 0.45, 1.2], ['set', 0.45, 20.8], ['ramp', 0, 22],
+    ]);
     assert.equal(replay.hidden, false);
     const original = fleet.children[0];
     abspann.zeigeAbspann(spielstand, 'PLAY');
     assert.equal(fleet.children[0], original);
+    audio.currentTime = 0.6;
     replay.events.click();
     assert.notEqual(fleet.children[0], original);
     await new Promise(setImmediate);
     assert.equal(tonVorbereitet, 1);
     assert.equal(starts, 2);
-    assert.equal(stops, 1);
+    assert.deepEqual(lautstaerken.slice(4, 7), [
+        ['cancel', 0.6], ['set', 0.225, 0.6], ['ramp', 0, 0.6 + 1.2],
+    ]);
+    assert.deepEqual(stopZeiten, [0.6 + 1.2]);
+    audio.currentTime = 5;
     abspann.zeigeAbspann(spielstand, 'START');
     assert.equal(dialog.open, false);
-    assert.equal(stops, 2);
+    assert.deepEqual(lautstaerken.slice(-3), [['cancel', 5], ['set', 0.45, 5], ['ramp', 0, 6.2]]);
+    assert.deepEqual(stopZeiten, [0.6 + 1.2, 6.2]);
     abspann.zeigeAbspann({...spielstand, id: '2', winner: 'COMPUTER'}, 'PLAY');
     assert.equal(heading.textContent, 'Verloren');
     abspann.zeigeAbspann({...spielstand, id: '2'}, 'START');
