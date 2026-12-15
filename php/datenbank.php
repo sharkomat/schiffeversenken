@@ -11,7 +11,12 @@ try
     if (($argv[1] ?? '') === 'migrieren')
     {
         $schema = $datenbank->sqlite ? 'sqlite' : 'mariadb';
-        foreach (explode(';', file_get_contents(__DIR__ . '/migration/' . $schema . '.sql')) as $sql)
+        $skript = file_get_contents(__DIR__ . '/migration/' . $schema . '.sql');
+        if (!$datenbank->sqlite)
+        {
+            $skript .= "\n" . file_get_contents(__DIR__ . '/migration/portal.sql');
+        }
+        foreach (explode(';', $skript) as $sql)
         {
             if (trim($sql) !== '')
             {
@@ -20,6 +25,14 @@ try
         }
         if ($datenbank->sqlite)
         {
+            foreach (['sitzungen', 'einladungen'] as $tabelle)
+            {
+                $spalten = $datenbank->abfrage("PRAGMA table_info($tabelle)")->fetchAll();
+                if (!in_array('kennung', array_column($spalten, 'name'), true))
+                {
+                    $datenbank->pdo->exec("ALTER TABLE $tabelle ADD COLUMN kennung TEXT NOT NULL DEFAULT ''");
+                }
+            }
             $datenbank->pdo->exec('PRAGMA journal_mode = WAL');
         }
         echo "Schema eingerichtet.\n";

@@ -9,6 +9,7 @@ export function erstelleAbspann({spielfeldgroesse, getAudioContext, bereiteTonVo
     const resultReplay = document.querySelector("#result-replay");
     const resultHeading = document.querySelector("#result-heading");
     const resultFleet = document.querySelector("#result-fleet");
+    const hinweis = document.querySelector("#result-note");
     const resultPoints = document.querySelector("#result-points");
     let angezeigtePartie;
     let spielstandFuerWiederholung;
@@ -81,6 +82,28 @@ export function erstelleAbspann({spielfeldgroesse, getAudioContext, bereiteTonVo
         });
     }
 
+    /** Unterscheidet reguläre Ergebnisse, einen Sieg durch Inaktivität und einen Abbruch ohne Wertung. */
+    function zeigeErgebnis(spielstand, ausgang)
+    {
+        const abbruch = spielstand.inactivity && !spielstand.winner;
+        resultDialog.toggleAttribute("data-inaktiv", Boolean(spielstand.inactivity));
+        const titel = {win: "Gewonnen", loss: "Verloren", draw: "Unentschieden"};
+        const inaktiv =
+        {
+            win: ["Du hast gewonnen", "Dein Gegner macht nicht mehr mit!"],
+            loss: ["Du hast verloren", "Du hast fünf Züge in Folge verpasst."],
+            draw: ["Spiel wurde abgebrochen", "wg. Inaktivität"]
+        };
+        const [kopf, grund] = spielstand.inactivity ? inaktiv[ausgang] : [titel[ausgang], ""];
+        resultHeading.textContent = kopf;
+        hinweis.hidden = !grund;
+        hinweis.textContent = grund;
+        resultPoints.hidden = Boolean(abbruch);
+        resultPoints.textContent = abbruch ? "" :
+            (spielstand.opponentName || "Computer") + ": " + spielstand.opponentPoints + " Punkte · "
+            + (spielstand.playerName || "Du") + ": " + spielstand.points + " Punkte";
+    }
+
     function zeigeAbspann(spielstand, bildschirm) {
         if (bildschirm !== "PLAY" || !spielstand.finished) {
             if (resultDialog.open) resultDialog.close();
@@ -91,9 +114,7 @@ export function erstelleAbspann({spielfeldgroesse, getAudioContext, bereiteTonVo
         angezeigtePartie = spielstand.id;
         const outcome = !spielstand.winner ? "draw" : spielstand.winner === "PLAYER" ? "win" : "loss";
         resultDialog.dataset.outcome = outcome;
-        resultHeading.textContent = {win: "Gewonnen", loss: "Verloren", draw: "Unentschieden"}[outcome];
-        resultPoints.textContent = (spielstand.opponentName || "Computer") + ": " + spielstand.opponentPoints + " Punkte · "
-            + (spielstand.playerName || "Du") + ": " + spielstand.points + " Punkte";
+        zeigeErgebnis(spielstand, outcome);
         resultDialog.showModal();
         starteWiedergabe(spielstand);
     }

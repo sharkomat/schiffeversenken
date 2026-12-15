@@ -1,9 +1,10 @@
 Options -Indexes
-DirectoryIndex index.html
+DirectoryIndex spiel.php
 AddType text/javascript .js
 AddType image/svg+xml .svg
 AddType audio/wav .wav
 AddType audio/mpeg .mp3
 
 RewriteEngine On
+RewriteRule ^index\.html$ /Apps/schiffeversenken/spiel.php [L,NC]
 RewriteRule ^api/ /Apps/schiffeversenken/index.php [L]

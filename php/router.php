@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 ini_set('display_errors', '0');
 
+define('LOKALES_SPIEL', ($_SERVER['REMOTE_ADDR'] ?? '') === '127.0.0.1');
 $wurzel = $_SERVER['DOCUMENT_ROOT'];
 require_once $wurzel . '/server/start.php';
 
@@ -21,9 +22,13 @@ if (str_starts_with($relativ, '/api/'))
     return;
 }
 
-$relativ = $relativ === '/' ? '/index.html' : $relativ;
+if (in_array($relativ, ['/', '/index.html', '/spiel.php'], true))
+{
+    require $wurzel . '/spiel.php';
+    return;
+}
 /** Erlaubt nur die Einstiegsdateien, SVG-Grafiken, WAV-Effekte und die MP3-Siegermusik im Paket. */
-$dateimuster = '~\A/(?:index\.html|style\.css|game\.js|abspann\.js|ships/[\w-]+\.svg'
+$dateimuster = '~\A/(?:style\.css|game\.js|abspann\.js|ships/[\w-]+\.svg'
     . '|sounds/(?:sos/)?[\w-]+\.wav|sounds/result-win\.mp3)\z~';
 if (preg_match($dateimuster, $relativ))
 {

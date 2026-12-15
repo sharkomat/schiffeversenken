@@ -21,7 +21,12 @@ function kopiereDatei(string $quelle, string $ziel): void
 $wurzel = dirname(__DIR__);
 $ziel = $wurzel . '/target/php-site';
 $sounds = __DIR__ . '/sounds';
-foreach (['index.html', 'style.css', 'game.js', 'abspann.js', '.htaccess', 'index.php'] as $datei)
+kopiereDatei(__DIR__ . '/public/index.html', $ziel . '/server/spiel.html');
+if (is_file($ziel . '/index.html') && !unlink($ziel . '/index.html'))
+{
+    throw new RuntimeException('Alte öffentliche Startseite konnte nicht entfernt werden.');
+}
+foreach (['spiel.php', 'style.css', 'game.js', 'abspann.js', '.htaccess', 'index.php'] as $datei)
 {
     kopiereDatei(__DIR__ . '/public/' . $datei, $ziel . '/' . $datei);
 }

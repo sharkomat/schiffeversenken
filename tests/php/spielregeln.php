@@ -73,4 +73,78 @@ gleich('HIT', $partie->daten()['letzter'][3], 'Neuer Treffer');
 gleich(true, $partie->spielerschuss(0, [0, 4], 1_084_002), 'Wiederholung im Folgezug');
 gleich('REPEAT', $partie->daten()['letzter'][3], 'Wiederholung hält den Zug');
 gleich(0, $partie->daten()['aktiv'], 'Treffer und Wiederholungen wechseln die Seite nicht');
+gleich([0, 1], $partie->daten()['verpasst'], 'Nur die aktive Seite setzt ihren Zähler zurück');
+
+// Gültige Schüsse setzen nur die Serie zurück. Der nächste Aussetzer zählt zur Gesamtsumme.
+$partie->fristen($partie->daten()['frist']);
+foreach ([0, 1] as $seite)
+{
+    $sicht = new Spielansicht($partie, $seite);
+    $stand = $sicht->zustand('test', $partie->daten()['frist'] - 1);
+    gleich(2 - $seite, $stand['missedShots'], 'Eigene Zeitüberschreitungen seit Spielbeginn');
+    gleich(1 + $seite, $stand['opponentMissedShots'], 'Gegnerische Zeitüberschreitungen seit Spielbeginn');
+}
+
+/** Startet ein Duell mit einer Versenkung und einem weiteren Teiltreffer durch den Gastgeber. */
+function duellMitVersenkung(Random\Randomizer $zufall): Partie
+{
+    $duell = Partie::neu(['LEICHT', 'Kai', 'Lea'], 0, $zufall);
+    foreach ([0, 1] as $seite)
+    {
+        gleich(true, $duell->platziere($seite, 0, [0, 'HORIZONTAL']), 'Erstes Schiff');
+        gleich(true, $duell->platziere($seite, 1, [50, 'HORIZONTAL']), 'Zweites Schiff');
+    }
+    $duell->fristen(60_000);
+    foreach ([0, 1, 2, 3, 4, 50, 99] as $index => $feld)
+    {
+        gleich(true, $duell->spielerschuss(0, [$feld, $index + 1], 60_001 + $index), 'Zug des Gastgebers');
+    }
+    return $duell;
+}
+
+/** Die Schwierigkeit verändert den Abzug bei regulärem Sieg und regulärer Niederlage nicht. */
+$daten = duellMitVersenkung($zufall)->daten();
+$daten['fertig'] = true;
+$daten['sieger'] = 0;
+$daten['stufe'] = 'LEICHT';
+$ohneAbzug = new Partie($daten, $zufall);
+$daten['verpasstGesamt'] = [2, 3];
+$mitAbzug = new Partie($daten, $zufall);
+gleich($ohneAbzug->punkte(0) - 20, $mitAbzug->punkte(0), 'Zwei verpasste Schüsse beim Sieger');
+gleich(-30, $mitAbzug->punkte(1), 'Drei verpasste Schüsse ohne abgegebenen Schuss');
+
+/** Nach dem fünften Aussetzer entscheidet die jüngste Serie der Gegenseite über Sieg oder Abbruch. */
+function pruefeAussetzer(int $aussetzer, Random\Randomizer $zufall): void
+{
+    $duell = duellMitVersenkung($zufall);
+    for ($runde = 1; $runde <= 4; $runde++)
+    {
+        $duell->fristen($duell->daten()['frist']);
+        gleich(false, $duell->daten()['fertig'], 'Vier Aussetzer beenden die Partie noch nicht');
+        $zeit = $duell->daten()['frist'];
+        $ansicht = new Spielansicht($duell, 0);
+        gleich($runde, $ansicht->zustand('test', $zeit - 1)['opponentMissedTurns'], 'Aussetzer des Gastes');
+        if ($runde <= 4 - $aussetzer)
+        {
+            gleich(true, $duell->spielerschuss(0, [99 - $runde, $duell->daten()['zug']], $zeit - 1), 'Aktiver Zug');
+        }
+        else
+        {
+            $duell->fristen($zeit);
+        }
+    }
+    $duell = new Partie($duell->daten(), $zufall);
+    $duell->fristen($duell->daten()['frist'] + 100_000);
+    gleich([$aussetzer, 5], $duell->daten()['verpasst'], 'Stoppt exakt bei der fünften Frist');
+    gleich(true, $duell->daten()['fertig'], 'Duell beendet');
+    gleich($aussetzer >= 2, $duell->abgebrochen(), 'Beide inaktiv');
+    gleich($aussetzer >= 2 ? null : 0, $duell->daten()['sieger'], 'Sieg nur bei eigener Aktivität');
+    gleich($aussetzer >= 2 ? 0 : 60 - 10 * $aussetzer, $duell->punkte(0), 'Abzug auch beim Sieger');
+    gleich($aussetzer >= 2 ? 0 : -50, $duell->punkte(1), 'Negativer Endstand nur bei gewertetem Spiel');
+}
+
+foreach ([0, 1, 2, 3, 4] as $aussetzer)
+{
+    pruefeAussetzer($aussetzer, $zufall);
+}
 echo "PHP-Spielregeln erfolgreich geprüft.\n";

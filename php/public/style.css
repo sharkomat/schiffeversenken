@@ -84,6 +84,24 @@ html:has(.result-dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }
     letter-spacing: -.045em;
     text-shadow: 0 .06em .22em #07121e;
 }
+.result-dialog[data-inaktiv] .result-summary {
+    inset-block-start: 4dvh;
+    max-height: 43dvh;
+    overflow: auto;
+}
+.result-dialog[data-inaktiv][data-outcome="draw"] .result-summary {
+    overflow: visible;
+}
+.result-dialog[data-inaktiv] #result-note {
+    text-wrap: balance;
+    margin-top: clamp(.3rem, 1dvh, .75rem);
+    font-size: clamp(1rem, min(2.6vw, 4dvh), 2rem);
+}
+.result-dialog[data-inaktiv] .result-heading {
+    font-size: clamp(1.25rem, min(5vw, 8dvh), 4rem);
+    line-height: 1.12;
+    text-wrap: balance;
+}
 .result-points {
     margin: clamp(.4rem, 2dvh, 1rem) 0 0;
     font-size: clamp(.85rem, min(2.2vw, 4dvh), 1.3rem);
@@ -272,6 +290,7 @@ html:has(.result-dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }
     background: #1b3449;
 }
 .turn-panel h2 { font-size: 1.2rem; }
+#inaktivitaet { margin: .4rem 0 0; color: #ffd686; font-weight: 600; }
 .sidebar { grid-area: sidebar; padding-bottom: 2rem; }
 .tablet {
     border: .35rem solid #334d62;

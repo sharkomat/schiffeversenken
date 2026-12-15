@@ -33,7 +33,7 @@ Im Browser werden Platzierung per Ziehen, Zwei-Spieler-Ablauf, Grafiken, Ton und
 
 ## Stufe 2 · Startfenster und eigene Schiffe platzieren
 
-1. Startfenster mit Namensfeld und „Gegen Computer spielen“ ergänzen.
+1. Startfenster mit Kontonamen aus dem Portal oder lokalem Namensfeld und „Gegen Computer spielen“ ergänzen.
 2. Auf der Platzierungsseite links die Nation und die verfügbaren Schiffe mit Typ, Länge und einer Vorschau aus den [SVGs der Anwendung](../php/schiffsbilder/) anzeigen. Die Grafik wird nach Schiffstyp zugeordnet. Rechts steht das große eigene Raster. Die Platzierung ist durch Schiffsauswahl und Klick aufs Raster möglich. Eine Schaltfläche wechselt zwischen waagerechter und senkrechter Ausrichtung.
 3. Drag-and-drop aus der Schiffsliste verwenden. Beim Ziehen hebt die Vorschau die vorgesehenen Felder hervor. Nach dem Ablegen zeigt das Raster das Schiff mit seiner tatsächlichen Position und Ausrichtung. Beide Bedienwege prüfen dieselben Regeln für Rastergrenzen, Überlappung und Berührungen wie die automatische Platzierung in Stufe 1.
 4. „Platzierung abschließen“ startet im Einzelspiel die Partie mit der fertig platzierten Flotte. Im Mehrspielerbetrieb bestätigt die Schaltfläche die eigene Aufstellung. Das Gefecht startet, sobald beide bereit sind oder die Aufstellungsfrist abläuft.
@@ -91,8 +91,10 @@ Der PHP-Server speichert offene Anfragen in der Datenbank. Die Startseite bietet
 
 ## Stufe 8 · Score berechnen und Bestenliste anzeigen
 
-1. **Wertung.** Die [Punkteformel](Spielverlauf.md#punktewertung-und-bestenliste) berücksichtigt Sieg, Zustand beider Flotten und Zielgenauigkeit. PHP übernimmt die Formel der Java-Referenz mit den Faktoren 70 %, 80 %, 90 % und 100 %. Ohne abgegebenen Schuss ergeben sich 0 Punkte.
-2. **Ergebnisse.** Der Abspann zeigt die Punkte beider Seiten. In der gemeinsamen Bestenliste erscheinen menschliche Spieler aus Einzel- und Mehrspielerpartien aller Schwierigkeitsstufen. Pro exakt geschriebenem Namen zählt der höchste Punktestand. Bei Gleichstand des bisherigen Bestwerts bleibt der bisherige Eintrag erhalten. Bei gleich hohen Punkten verschiedener Namen steht der frühere Bestwerteintrag zuerst.
+1. **Wertung.** Die [Punkteformel](Spielverlauf.md#punktewertung-und-bestenliste) berücksichtigt Sieg, Zustand beider Flotten und Zielgenauigkeit. PHP übernimmt die Formel der Java-Referenz mit den Faktoren 70 %, 80 %, 90 % und 100 %. Ohne abgegebenen Schuss beträgt der Ausgangswert 0 Punkte.
+   Bei regulärem Ende und einseitiger Inaktivität kostet jeder eigene verpasste Schuss nach der Rundung
+   10 Punkte. Negative Ergebnisse sind möglich. Ein beidseitiger Inaktivitätsabbruch bleibt ohne Wertung.
+2. **Ergebnisse.** Der Abspann zeigt die Punkte beider Seiten. In der gemeinsamen Bestenliste erscheinen menschliche Spieler aus Einzel- und Mehrspielerpartien aller Schwierigkeitsstufen. Im Portal zählt der Bestwert pro Kontokennung, lokal pro exakt geschriebenem Namen. Bei Gleichstand des bisherigen Bestwerts bleibt der bisherige Eintrag erhalten. Bei gleich hohen Punkten verschiedener Namen steht der frühere Bestwerteintrag zuerst.
 3. **Anzeige.** Die Startseite zeigt bei vorhandenen Ergebnissen eine Tabelle mit Platz, Name, Schwierigkeitsstufe, Punkten und Datum. Diese Anzeige entspricht der Java-Referenz. Die ursprünglich geplante aufklappbare Top 30 mit sichtbarem Platz 1 und gespielter Nation ist noch offen.
 
 **Abnahme:** Die PHP-Regeltests prüfen die Formel anhand vorgegebener Partieergebnisse. Der Mehrprozess-Test prüft die sortierte Rangliste sowie getrennte Einträge für unterschiedlich geschriebene Namen.
@@ -101,11 +103,20 @@ Der PHP-Server speichert offene Anfragen in der Datenbank. Die Startseite bietet
 
 Der PHP-Server speichert Partien, Sitzungstokens, Einladungen und Bestenliste in der konfigurierten Datenbank. Für das IONOS-Hosting ist MariaDB vorgesehen. Lokal ist SQLite möglich. Beide Wege haben ein [Migrationsschema](../php/migration/).
 
-Eine beendete Partie wird innerhalb derselben Datenbanktransaktion einmalig für ihre menschlichen Spieler gewertet. Ein Ranglisteneintrag speichert den Namen, die Schwierigkeitsstufe, den Bestwert und das Datum. Der Browser lädt die Rangliste über die Spiel-API. Partien laufen nach sieben Tagen ohne Aktivität oder sieben Tage nach Spielende ab. `php php/datenbank.php bereinigen` entfernt diese Partien und abgelaufene Einladungen. Die Bestwerte bleiben gespeichert.
+Eine beendete Partie wird außer bei beidseitigem Inaktivitätsabbruch innerhalb derselben Datenbanktransaktion einmalig für ihre menschlichen Spieler gewertet. Ein Ranglisteneintrag speichert den Namen, die Schwierigkeitsstufe, den Bestwert und das Datum. Der Browser lädt die Rangliste über die Spiel-API. Partien laufen nach sieben Tagen ohne Aktivität oder sieben Tage nach Spielende ab. `php php/datenbank.php bereinigen` entfernt diese Partien und abgelaufene Einladungen. Die Bestwerte bleiben gespeichert.
 
 **Abnahme:** Nach einem Serverneustart sind die gespeicherten Ergebnisse wieder sichtbar. Gleichzeitige Abschlüsse gehen vollständig in die Wertung ein. Ein erneut übertragenes Ergebnis führt zu keinem doppelten Eintrag.
 
-## Offene Entscheidungen
+## App-Portal und Mehrspielerbetrieb
+
+Das Spiel läuft unter `/Apps/schiffeversenken/` mit MariaDB. Das Portal bettet es in einen iframe ein.
+Die Datenbank hält den gemeinsamen Zustand einer Mehrspielerpartie für beide Browser vor.
+Das Fortsetzen über die Startseite bleibt Computerpartien vorbehalten.
+Für Zeitüberschreitungen gelten die [Inaktivitätsregeln](Spielverlauf.md#inaktivität-im-mehrspielermodus).
+
+## Offene Entscheidungen und Prüfungen
 
 - Entscheiden, ob die geplante aufklappbare Top 30 mit eingeblendetem Platz 1 und Nation die aktuelle Ranglistentabelle ersetzen soll.
-- In P08.3 die PHP-Anwendung auf IONOS bereitstellen und den Unterpfad, Zugriffsschutz sowie die dedizierte MariaDB online prüfen.
+- Die [Zugriffsprüfung](../README.md#betrieb-im-app-portal) nach dem Update online prüfen.
+  Nach Entzug der Freigabe soll eine laufende Partie zu Ende gespielt werden können.
+  Ein erneuter Start muss gesperrt sein.

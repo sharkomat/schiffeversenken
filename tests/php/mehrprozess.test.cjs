@@ -70,6 +70,28 @@ async function einladung(server, name, stufe = 'MITTEL') {
     return daten;
 }
 
+/** Auch bei einer langen Pause darf ein abgebrochenes Duell keine Bestenlistenplätze erzeugen. */
+async function pruefeAbbruch(server, uhr, vorher)
+{
+    const angebot = await einladung(server, 'Inaktiv A');
+    const beitritt = await anfrage(server, 'requests/' + angebot.id + '/join', post('Inaktiv B', undefined, 201));
+    for (const token of [angebot.token, beitritt.daten.id])
+    {
+        await anfrage(server, 'placement', post('0 11 HORIZONTAL', token));
+    }
+    await uhr(500000);
+    for (const token of [angebot.token, beitritt.daten.id])
+    {
+        const {daten} = await anfrage(server, 'game', {token});
+        assert.equal(daten.finished, true);
+        assert.equal(daten.inactivity, true);
+        assert.equal(daten.winner, null);
+        assert.equal(daten.points, 0);
+        assert.equal(daten.opponentPoints, 0);
+    }
+    assert.deepEqual((await anfrage(server, 'leaderboard')).daten.entries, vorher);
+}
+
 async function pruefeSiegermusik(server) {
     const url = server.wurzel + basis + '/sounds/result-win';
     const alt = await fetch(url + '.wav', { signal: AbortSignal.timeout(6000) });
@@ -172,6 +194,8 @@ test('Parallele Beitritte und Züge, Persistenz, Fristen, Replay und Bestenliste
     await uhr(312016);
     await anfrage(erster, 'game', { token: zweite.token });
     assert.deepEqual((await anfrage(dritter, 'leaderboard')).daten.entries, liste);
+
+    await pruefeAbbruch(erster, uhr, liste);
 
     for (const [datei, typ] of [['', 'text/html'], ['game.js', 'text/javascript'], ['abspann.js', 'text/javascript'],
         ['ships/Schlachtschiff.svg', 'image/svg+xml'], ['sounds/hit-01.wav', 'audio/wav'],

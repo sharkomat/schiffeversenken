@@ -9,10 +9,16 @@ final class Partie
 {
     public const AUFSTELLUNGSZEIT = 60_000;
     public const ZUGZEIT = 12_000;
+    private const VERPASST_BIS_NIEDERLAGE = 5;
+    private const VERPASST_BIS_ABBRUCH = 2;
+    private const PUNKTE_PRO_VERSENKUNG = 60;
+    private const ABZUG_PRO_VERPASSTEM_SCHUSS = 10;
     public const COMPUTERPAUSE = 1_100;
 
     public function __construct(private array $daten, private readonly Random\Randomizer $zufall)
     {
+        // Ältere Spielstände enthalten nur die aktuelle Serie.
+        $this->daten['verpasstGesamt'] ??= $daten['verpasst'] ?? [0, 0];
     }
 
     /** Initialisiert eine Partie mit absoluten Zeitwerten in Unix-Millisekunden. */
@@ -151,13 +157,37 @@ final class Partie
         {
             $this->beginneGefecht($this->daten['frist']);
         }
-        if (!$this->daten['fertig'] && $jetzt >= $this->daten['frist'])
+        // Auch bei längerer Pause zählt die erste entscheidende Frist, spätestens die neunte.
+        while (!$this->daten['fertig'] && $jetzt >= $this->daten['frist'])
         {
-            $abgelaufen = 1 + intdiv($jetzt - $this->daten['frist'], self::ZUGZEIT);
-            $this->daten['aktiv'] ^= $abgelaufen % 2;
-            $this->daten['zug'] += $abgelaufen;
-            $this->daten['frist'] += $abgelaufen * self::ZUGZEIT;
+            $this->zugVerpasst();
         }
+    }
+
+    /** Nach fünf verpassten eigenen Zügen entscheiden die letzten beiden Züge der Gegenseite. */
+    private function zugVerpasst(): void
+    {
+        $seite = $this->daten['aktiv'];
+        $gegner = 1 - $seite;
+        $this->daten['verpasst'] ??= [0, 0];
+        $this->daten['verpasst'][$seite]++;
+        $this->daten['verpasstGesamt'][$seite]++;
+        $this->daten['zug']++;
+        if ($this->daten['verpasst'][$seite] >= self::VERPASST_BIS_NIEDERLAGE)
+        {
+            $this->daten['fertig'] = true;
+            $this->daten['inaktivitaet'] = true;
+            $abbruch = $this->daten['verpasst'][$gegner] >= self::VERPASST_BIS_ABBRUCH;
+            $this->daten['sieger'] = $abbruch ? null : $gegner;
+            return;
+        }
+        $this->daten['aktiv'] = $gegner;
+        $this->daten['frist'] += self::ZUGZEIT;
+    }
+
+    public function abgebrochen(): bool
+    {
+        return ($this->daten['inaktivitaet'] ?? false) && $this->daten['sieger'] === null;
     }
 
     public function restzeit(int $jetzt): int
@@ -183,6 +213,10 @@ final class Partie
             || ($this->mehrspieler() && $zug !== $this->daten['zug']))
         {
             return false;
+        }
+        if (isset($this->daten['verpasst']))
+        {
+            $this->daten['verpasst'][$seite] = 0;
         }
         $this->schiessen($seite, $feld, $jetzt);
         return true;
@@ -236,7 +270,20 @@ final class Partie
         $wasser = $historie->merke($feld, $this->zufall);
     }
 
+    /** Zieht die Zeitüberschreitungen nach der Rundung ab. Ein Abbruch bleibt ohne Wertung. */
     public function punkte(int $seite): int
+    {
+        if ($this->abgebrochen())
+        {
+            return 0;
+        }
+        $basis = ($this->daten['inaktivitaet'] ?? false)
+            ? self::PUNKTE_PRO_VERSENKUNG * count($this->spielfeld(1 - $seite)->versenkteIndizes())
+            : $this->regulaerePunkte($seite);
+        return $basis - self::ABZUG_PRO_VERPASSTEM_SCHUSS * $this->daten['verpasstGesamt'][$seite];
+    }
+
+    private function regulaerePunkte(int $seite): int
     {
         $spieler = $this->daten['seiten'][$seite];
         return Punktewertung::berechne(

@@ -65,6 +65,9 @@ final class Spielansicht
             ),
             'turn' => $this->relativeSeite($this->daten['aktiv']), 'turnNumber' => $this->daten['zug'],
             'shots' => $this->spieler['schuesse'], 'hits' => $this->spieler['treffer'],
+            'missedShots' => $this->daten['verpasstGesamt'][$this->seite],
+            'opponentMissedShots' => $this->daten['verpasstGesamt'][1 - $this->seite],
+            'opponentMissedTurns' => $this->daten['verpasst'][1 - $this->seite] ?? 0,
             'opponentShots' => $this->gegner['schuesse'], 'opponentHits' => $this->gegner['treffer'],
             'sunk' => $this->gegnerFeld->flotte($this->gegnerFeld->versenkteIndizes()),
             'revealed' => $aufdecken ? $this->gegnerFeld->flotte($verbleibend) : [],
@@ -81,6 +84,7 @@ final class Spielansicht
         $nation = $sieger === null ? null : $this->daten['seiten'][$sieger]['nation'];
         return [
             'winner' => $sieger === null ? null : $this->relativeSeite($sieger), 'finished' => $fertig,
+            'inactivity' => $this->daten['inaktivitaet'] ?? false,
             'winnerCountryCode' => $nation === null ? null : Spielregeln::nationen()[$nation]['code'],
             'replayHits' => $fertig ? array_map($this->wiedergabetreffer(...), $this->daten['wiedergabe']) : [],
             'points' => $fertig ? $this->partie->punkte($this->seite) : null,

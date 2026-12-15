@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/server/start.php';
-
 ini_set('display_errors', '0');
+require_once __DIR__ . '/server/portal.php';
+require_once __DIR__ . '/server/start.php';
 header('Cache-Control: no-store');
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
@@ -16,18 +16,19 @@ try
     $pfad = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '';
     $basis = rtrim($konfiguration['basispfad'] ?? dirname($_SERVER['SCRIPT_NAME']), '/');
     $apiPfad = str_starts_with($pfad, $basis . '/api/') ? substr($pfad, strlen($basis)) : null;
+    $aktion = $_SERVER['REQUEST_METHOD'] . ' ' . ($apiPfad ?? '');
+    $token = $_SERVER['HTTP_X_GAME_ID'] ?? '';
+    $spieler = portalZugang($aktion, $token);
     if ($apiPfad === null)
     {
         $antwort = SpielApi::fehler(404, 'Unbekannte Anfrage.');
     }
     else
     {
-        $api = new SpielApi(new Datenbank($konfiguration), spielUhr($konfiguration),
-            $konfiguration['zufall'] ?? new Random\Randomizer());
-        $aktion = $_SERVER['REQUEST_METHOD'] . ' ' . $apiPfad;
-        $token = $_SERVER['HTTP_X_GAME_ID'] ?? '';
+        $api = new SpielApi(new Datenbank($konfiguration), $konfiguration, $spieler);
         $antwort = $api->antworte($aktion, $token, file_get_contents('php://input', length: 512));
     }
+    aktualisierePartiezugang($spieler, $antwort);
 }
 catch (Throwable $fehler)
 {

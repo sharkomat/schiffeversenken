@@ -1,4 +1,4 @@
-﻿import {erstelleAbspann} from "./abspann.js";
+import {erstelleAbspann} from "./abspann.js?v=6";
 
 const size = 10;
 const rows = "ABCDEFGHIJ";
@@ -22,6 +22,7 @@ const requestsTable = document.querySelector("#requests-table");
 const requestsList = document.querySelector("#requests-list");
 const requestsEmpty = document.querySelector("#requests-empty");
 const requestsError = document.querySelector("#requests-error");
+const nachweis = startForm.dataset.nachweis;
 const playerName = document.querySelector("#player-name");
 const difficulty = document.querySelector("#difficulty");
 const startError = document.querySelector("#start-error");
@@ -41,6 +42,7 @@ const placementTimer = document.querySelector("#placement-timer");
 const finish = document.querySelector("#finish");
 const resume = document.querySelector("#resume");
 const status = document.querySelector("#status");
+const inaktivitaet = document.querySelector("#inaktivitaet");
 const shotTimer = document.querySelector("#shot-timer");
 const feedback = document.querySelector("#feedback");
 const shots = document.querySelector("#shots");
@@ -284,7 +286,7 @@ function render() {
     caption.hidden = nextScreen === "START";
     if (nextScreen !== "START") {
         const opponent = game.mode === "HUMAN" ? "Gegen " + game.opponentName : "Gegen den Computer";
-        caption.textContent = [game.playerName || playerName.value.trim(), game.nation, game.difficulty, opponent]
+        caption.textContent = [game.playerName || playerName?.value.trim(), game.nation, game.difficulty, opponent]
             .filter(Boolean).join(" · ");
     }
     if (nextScreen === "START") renderLobby();
@@ -308,20 +310,44 @@ function renderGame() {
     pulseOpponentShot();
     resume.hidden = busy || game.finished || game.turn !== "COMPUTER";
 
-    shotTimer.hidden = game.mode !== "HUMAN" || game.finished;
-    const turnText = {
-        PLAYER: game.winner ? "Du hast gewonnen" : "Du bist drain",
-        COMPUTER: game.winner ? "Der Computer hat gewonnen" : "Der Computer ist dran",
-        OPPONENT: game.opponentName + (game.finished ? " hat gewonnen" : " ist dran")
-    }[game.winner ?? game.turn];
-    if (game.finished && !game.winner) {
-        if (status.textContent !== "Unentschieden") status.textContent = "Unentschieden";
-    } else if (status.textContent !== turnText) status.textContent = turnText;
+    zeigeZugstatus(game);
     updateCountdowns();
     shots.textContent = game.shots;
     hits.textContent = game.hits;
     opponentShots.textContent = game.opponentShots;
     opponentHits.textContent = game.opponentHits;
+    zeigeVerpassteSchuesse(game);
+}
+
+/** Zeigt im Duell alle Zeitüberschreitungen je Spieler, unabhängig von der aktuellen Serie. */
+export function zeigeVerpassteSchuesse(stand)
+{
+    const eigene = document.querySelector("#missed-shots");
+    const gegner = document.querySelector("#opponent-missed-shots");
+    eigene.parentElement.hidden = stand.mode !== "HUMAN";
+    gegner.parentElement.hidden = stand.mode !== "HUMAN";
+    eigene.textContent = stand.missedShots ?? 0;
+    gegner.textContent = stand.opponentMissedShots ?? 0;
+}
+
+/** Zeigt verpasste Züge nur an, während der Spieler auf den menschlichen Gegner wartet. */
+export function zeigeZugstatus(stand)
+{
+    shotTimer.hidden = stand.mode !== "HUMAN" || stand.finished;
+    const zugtext = {
+        PLAYER: stand.winner ? "Du hast gewonnen" : "Du bist dran",
+        COMPUTER: stand.winner ? "Der Computer hat gewonnen" : "Der Computer ist dran",
+        OPPONENT: stand.opponentName + (stand.finished ? " hat gewonnen" : " ist dran")
+    }[stand.winner ?? stand.turn];
+    const ohneSieger = stand.inactivity ? "Spiel wurde abgebrochen - wg. Inaktivität" : "Unentschieden";
+    const text = stand.finished && !stand.winner ? ohneSieger : zugtext;
+    if (status.textContent !== text) status.textContent = text;
+
+    const verpasst = stand.opponentMissedTurns ?? 0;
+    const warnen = !shotTimer.hidden && stand.turn === "OPPONENT" && verpasst >= 2;
+    const hinweis = warnen ? "Dein Gegner hat " + verpasst + " Züge in Folge verpasst." : "";
+    if (inaktivitaet.textContent !== hinweis) inaktivitaet.textContent = hinweis;
+    inaktivitaet.hidden = !warnen;
 }
 
 function renderSetup() {
@@ -505,9 +531,21 @@ placementGrid.addEventListener("drop", event => {
     if (cell) placeSelected(Number(cell.dataset.cell));
 });
 
+let zugangBeendet = false;
+
 async function request(path, method = "POST", body, id = game?.id) {
+    if (zugangBeendet) throw new Error("Bitte Spiel erneut öffnen.");
     const headers = id ? {"X-Game-Id": id} : {};
+    if (nachweis) headers["X-Spielseite"] = nachweis;
     const response = await fetch("./api/" + path, {method, headers, body});
+    if ([401, 403, 503].includes(response.status)) {
+        const meldung = await response.text();
+        if (response.status !== 503) {
+            document.querySelector(".game").textContent = meldung;
+            zugangBeendet = true;
+        }
+        throw new Error(meldung);
+    }
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
     result.receivedAt = performance.now();
@@ -641,6 +679,7 @@ async function aktualisiereBestenliste() {
 }
 
 function enterGame(state) {
+    document.querySelector("#fortsetzen").hidden = true;
     lobbyTicket = undefined;
     selectedShip = undefined;
     vertical = false;
@@ -668,7 +707,7 @@ async function pollMatch() {
             if (newSinkings === 0 || state.lastShot.result !== "SUNK") playShotSound(state.lastShot);
         }
         game = state;
-        if (state.phase !== previous.phase || state.turnNumber !== previous.turnNumber) render();
+        if (state.finished || state.phase !== previous.phase || state.turnNumber !== previous.turnNumber) render();
         else updateCountdowns();
     } catch {
         // Retain the current view and try the next poll.
@@ -801,8 +840,8 @@ function readPlayerName() {
 requestsList.addEventListener("click", event => {
     const id = event.target.closest("button[data-request-id]")?.dataset.requestId;
     if (!id || busy || lobbyTicket || !startForm.reportValidity()) return;
-    const name = readPlayerName();
-    if (!name) return;
+    const name = nachweis ? undefined : readPlayerName();
+    if (!nachweis && !name) return;
     prepareShotAudio();
     run(async () => {
         try {
@@ -813,21 +852,39 @@ requestsList.addEventListener("click", event => {
     });
 });
 
+/** Das Portal ermittelt die letzte Partie über die bestätigte Kennung. */
+async function zeigeFortsetzung() {
+    if (!nachweis) return;
+    const knopf = document.querySelector("#fortsetzen");
+    const {id} = await request("fortsetzen", "GET");
+    if (!id || !showingStart || game) return;
+    knopf.hidden = false;
+    knopf.addEventListener("click", () => {
+        if (busy || lobbyTicket) return;
+        prepareShotAudio();
+        run(async () => {
+            enterGame(await request("game", "GET", undefined, id));
+            await continueAfterShot();
+        });
+    });
+}
+
 startForm.addEventListener("submit", event => {
     event.preventDefault();
     if (busy || lobbyTicket) return;
-    const name = readPlayerName();
-    if (!name) return;
+    const name = nachweis ? undefined : readPlayerName();
+    if (!nachweis && !name) return;
     prepareShotAudio();
+    const auswahl = difficulty.value + (nachweis ? "" : "\n" + name);
     if (event.submitter === createRequest) {
         run(async () => {
-            lobbyTicket = await request("requests", "POST", difficulty.value + "\n" + name);
+            lobbyTicket = await request("requests", "POST", auswahl);
             void refreshLobby();
         });
         return;
     }
     run(async () => {
-        enterGame(await request("setup", "POST", difficulty.value + "\n" + name));
+        enterGame(await request("setup", "POST", auswahl));
     });
 });
 nation.addEventListener("change", () => {
@@ -866,6 +923,9 @@ resume.addEventListener("click", () => {
 render();
 void refreshLobby();
 void aktualisiereBestenliste();
+void zeigeFortsetzung().catch(() => {
+    startError.textContent = "Die letzte Partie konnte nicht geladen werden.";
+});
 setInterval(refreshLobby, 2000);
 setInterval(aktualisiereBestenliste, 15000);
 setInterval(pollMatch, 600);

@@ -4,20 +4,30 @@
 
 Der Browsertitel lautet **„Schiffeversenken“**.
 
-Der Countdown steht bei der Platzierung links in der Flottenauswahl unter **„Schiffe platzieren“** und beginnt bei **01:00**. Während der Partie steht der Zugstatus im eigenen Rahmen über der Protokolltafel. Dort steht **„Du bist drain“**, **„Der Computer ist dran“** oder bei einer Partie gegen einen Menschen dessen Spielername mit **„ist dran“**. Nach einem Sieg steht dort **„Du hast gewonnen“**. Im eigenen Zug zeigt der Rahmen den Schuss-Countdown ab 12 Sekunden unter **„Verbleibende Zeit“** an. Schussergebnisse werden direkt auf den Rastern markiert. Der Computer wartet ab Zugbeginn oder nach seinem Treffer anderthalb Sekunden bis zum nächsten Schuss.
+Im Mehrspielermodus beginnt die Platzierung bei **01:00**. Über der Protokolltafel steht **„Du bist dran“**
+oder der Name des Gegners mit **„ist dran“**. Die **„Verbleibende Zugzeit“** beginnt bei jedem Zug bei 12 Sekunden.
+Hat der Gegner mindestens zwei Züge in Folge verpasst, erscheint während seines Zugs unter der Restzeit
+ein Hinweis mit der aktuellen Anzahl. Ein gültiger Schuss des Gegners setzt diese Serie zurück.
+
+Gegen den Computer gibt es keinen Countdown. Bei **„Der Computer ist dran“** wartet er vor jedem Schuss
+1,1 Sekunden. Die Raster zeigen die Schussergebnisse direkt an.
 
 ## Layout vor der Partie
 
 ### Startfenster
 
+Im App-Portal zeigt die Kopfzeile den Anzeigenamen und den Rücklink **„← Meine Apps“**.
+Das Namensfeld der Skizze gibt es nur im lokalen Spiel. Bei einer offenen Computerpartie
+erscheint im Portal **„Letzte Partie fortsetzen“**.
+
 ![Startfenster mit Namensfeld und Schwierigkeitswahl links, offenen Spielanfragen rechts und einer aufklappbaren Bestenliste darunter. Platz 1 ist mit Name, Nation, Punktzahl und Datum sichtbar.](Spielfeld/Startfenster-Skizze.svg)
 
-- **Links · Neue Partie** – Der Spieler trägt seinen Namen ein und wählt **Leicht**, **Mittel** oder **Schwer**. **Mittel** ist vorausgewählt. Die gewählte Stufe bestimmt die Anzeige der Wasserschüsse und die [Zielwahl des Computers](Spielverlauf.md#schwierigkeitsstufen). Darunter stehen die Schaltflächen **„Gegen Computer spielen“** und **„Spielanfrage erstellen“**.
+- **Links · Neue Partie** – Zur Wahl stehen **Sehr leicht**, **Leicht**, **Mittel** und **Schwer**. **Leicht** ist vorausgewählt. Die gewählte Stufe bestimmt die Anzeige der Wasserschüsse und die [Zielwahl des Computers](Spielverlauf.md#schwierigkeitsstufen). Darunter stehen die Schaltflächen **„Gegen Computer spielen“** und **„Spielanfrage erstellen“**.
 - **Rechts · Offene Spielanfragen** – Jede Zeile zeigt den Namen des wartenden Spielers, die gewählte Schwierigkeitsstufe, die Spalte **„Wartet seit“** und **„Beitreten“**. Die Wartezeit wird seit dem Erstellen der Anfrage im Format **MM:SS** hochgezählt. Beim Beitritt gilt die Stufe der Anfrage. Nach dem Erstellen einer eigenen Anfrage zeigt die Startseite **„Warten auf einen Gegner“**. Ist die Liste leer, erscheint **„Keine offenen Spielanfragen“**.
 
-- **Unten · Bestenliste** – Platz 1 ist auf der Startseite immer mit Spielernamen, gespielter Nation, Punktzahl und dem Datum des Rekords sichtbar. Über **„Top 30 anzeigen“** lässt sich die Rangliste mit bis zu 30 Einträgen aufklappen. Jeder Eintrag zeigt Platz, Spielername, die für diese Partie gewählte Nation, Punktzahl und Datum. Platz 1 bleibt auch beim Zuklappen sichtbar.
+- **Bestenliste** – Die Tabelle zeigt Platz, Name, Stufe, Punkte und Datum. Die Top 30 aus der Skizze ist ein Entwurf.
 
-Die Punkteberechnung ist noch offen. Der Ablauf der Spielanfragen steht im [Spielverlauf](Spielverlauf.md#partie-starten).
+Die [Punktewertung](Spielverlauf.md#punktewertung-und-bestenliste) hängt vom Spielende ab. Der Ablauf der Spielanfragen steht im [Spielverlauf](Spielverlauf.md#partie-starten).
 
 ### Schiffe platzieren
 
@@ -57,7 +67,9 @@ Nach Spielende steht „Gewonnen“, „Verloren“ oder „Unentschieden“ üb
 
 Beim Sieg begleitet Musik den Abspann. Sie läuft einmal und blendet am Anfang und Ende jeweils 1,2 Sekunden. Beim Schließen der Ergebnisansicht blendet sie ebenfalls aus. „Abspann erneut abspielen“ startet die Animation und beim Sieg auch die Musik von vorn. Niederlagen und Unentschieden haben derzeit keine Abspannmusik.
 
-Unter Windows kann `%LOCALAPPDATA%/Schiffeversenken/result-win.wav` die mitgelieferte Fanfare lokal ersetzen. Die optionale Datei liegt außerhalb des Projekts und wird vom lokalen Spielserver verwendet.
+Bei einseitiger Inaktivität steht der Grund kleiner und zentriert unter **„Du hast gewonnen“** oder
+**„Du hast verloren“**. Darunter folgen beide Punktestände.
+Beim Abbruch steht **„Spiel wurde abgebrochen“** mittig über dem kleineren Text **„wg. Inaktivität“**.
 
 Die Flammen bleiben auf den getroffenen Abschnitten sichtbar. Nach dem letzten Treffer brennt das Schiff noch einen kurzen Moment an der Oberfläche. Eine halbe Sekunde nach Beginn des Absinkens fangen die Flammen an zu erlöschen. Das Schiff sinkt etwa fünfeinhalb Sekunden lang mit dem Bug oder Heck voraus oder waagerecht. Unter den kleinen Wellen dominiert das Dunkelblau des Ozeans. Die sinkenden Schiffe scheinen dort zu rund 12 Prozent durch. Nach 15 Sekunden stehen die überlebenden Schiffe der Siegerflotte mittig auf der Wasserlinie. Das zuletzt versenkte Schiff kann danach noch absinken. Bei reduzierter Bewegung erscheint das Endbild sofort. „Spielfeld ansehen“ schließt die Ergebnisansicht.
 
@@ -76,6 +88,10 @@ Bei Wasser ertönt ein Platscher von 1,75 Sekunden. Bei Schiffstreffern ertönt 
 Beim Versenken eines Schiffs ertönt zufällig eines von sieben [SOS-Sendesignalen](Sounds/sos/Soundauswahl.html). Die Signale dauern etwa drei bis vier Sekunden.
 
 ## Protokolltafel
+
+Im Mehrspielermodus zeigt **„Verpasste Schüsse“** unter den Treffern jeder Seite, wie oft deren Zugzeit
+in dieser Partie ohne gültigen Schuss ablief. Wasserschüsse zählen als abgegebene Schüsse.
+Ein gültiger Schuss beendet die Inaktivitätsserie, die Gesamtsumme bleibt erhalten.
 
 Die Protokolltafel wirkt wie ein Tabletbildschirm mit einem schmalen Rahmen und einer klar gegliederten digitalen Anzeige. „Protokolltafel“ ist der interne Name. Sichtbare Überschriften sind **„Gegnerische Flotte“** und **„Eigene Flotte“**. Beide Bereiche haben innerhalb des Tablets jeweils einen eigenen Rahmen.
 

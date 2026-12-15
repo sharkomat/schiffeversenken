@@ -30,7 +30,7 @@ test("Abspann zeigt das Ergebnis und wiederholt Treffer und Siegermusik", async 
     const points = new Element();
     const elements = {
         '#result-dialog': dialog, '#result-replay': replay, '#result-heading': heading, '#result-fleet': fleet,
-        '#result-points': points
+        '#result-points': points, '#result-note': new Element()
     };
     let starts = 0;
     const stopZeiten = [];
@@ -113,4 +113,39 @@ test("Abspann zeigt das Ergebnis und wiederholt Treffer und Siegermusik", async 
     assert.equal(heading.textContent, 'Unentschieden');
     assert.equal(replay.hidden, true);
     assert.deepEqual(sounds, ['result-win', 'result-win']);
+});
+
+/** Bei Inaktivität zeigt der Untertitel den Grund für Sieg, Niederlage oder Abbruch. */
+test("Abspann bei Inaktivität", async t =>
+{
+    const elemente = new Map();
+    function finde(id)
+    {
+        if (!elemente.has(id)) elemente.set(id, new Element());
+        return elemente.get(id);
+    }
+    const vorher = globalThis.document;
+    globalThis.document = {querySelector: finde};
+    t.after(() => { if (vorher) globalThis.document = vorher; else delete globalThis.document; });
+    const {erstelleAbspann} = await import("../../php/public/abspann.js");
+    const abspann = erstelleAbspann({getAudioContext: () => null});
+    const daten = {finished: true, inactivity: true, ownFleet: [], sunk: [], revealed: [], replayHits: []};
+    abspann.zeigeAbspann({...daten, id: 'a', winner: null}, 'PLAY');
+    assert.equal(finde('#result-heading').textContent, 'Spiel wurde abgebrochen');
+    assert.equal(finde('#result-points').hidden, true);
+    assert.equal(finde('#result-points').textContent, '');
+    assert.equal(finde('#result-note').hidden, false);
+    assert.equal(finde('#result-note').textContent, 'wg. Inaktivität');
+    abspann.zeigeAbspann({...daten, id: 'b', winner: 'PLAYER', points: 60, opponentPoints: -50}, 'PLAY');
+    assert.equal(finde('#result-heading').textContent, 'Du hast gewonnen');
+    assert.equal(finde('#result-note').hidden, false);
+    assert.equal(finde('#result-note').textContent, 'Dein Gegner macht nicht mehr mit!');
+    assert.equal(finde('#result-points').hidden, false);
+    assert.ok(finde('#result-points').textContent.includes('60 Punkte'));
+    assert.ok(finde('#result-points').textContent.includes('-50 Punkte'));
+    abspann.zeigeAbspann({...daten, id: 'c', winner: 'OPPONENT', points: -50, opponentPoints: 60}, 'PLAY');
+    assert.equal(finde('#result-heading').textContent, 'Du hast verloren');
+    assert.equal(finde('#result-note').hidden, false);
+    assert.equal(finde('#result-note').textContent, 'Du hast fünf Züge in Folge verpasst.');
+    assert.equal(finde('#result-points').hidden, false);
 });

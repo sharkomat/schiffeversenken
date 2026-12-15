@@ -10,10 +10,15 @@ final readonly class SpielApi
     private SpielRepository $partien;
     private Einladungen $einladungen;
 
-    public function __construct(private Datenbank $datenbank, private Closure $uhr, private Random\Randomizer $zufall)
+    private Closure $uhr;
+    private Random\Randomizer $zufall;
+
+    public function __construct(private Datenbank $datenbank, array $konfiguration, private ?array $spieler)
     {
-        $this->partien = new SpielRepository($datenbank, $zufall);
-        $this->einladungen = new Einladungen($datenbank);
+        $this->uhr = spielUhr($konfiguration);
+        $this->zufall = $konfiguration['zufall'] ?? new Random\Randomizer();
+        $this->partien = new SpielRepository($datenbank, $this->zufall, $spieler);
+        $this->einladungen = new Einladungen($datenbank, $spieler['kennung'] ?? '');
     }
 
     /** Liefert Statuscode, JSON-Nutzdaten und gegebenenfalls zusätzliche HTTP-Header. */
@@ -21,6 +26,7 @@ final readonly class SpielApi
     {
         return match ($aktion)
         {
+            'GET /api/fortsetzen' => [200, ['id' => $this->partien->letztePartie(($this->uhr)())]],
             'GET /api/leaderboard' => [200, ['entries' => $this->partien->bestenliste()]],
             'GET /api/requests' => [200, $this->einladungen->liste(($this->uhr)())],
             'POST /api/requests' => $this->erstelle($inhalt, $token, true),
@@ -47,7 +53,7 @@ final readonly class SpielApi
     private function erstelle(string $inhalt, string $token, bool $einladung): array
     {
         [$stufe, $name] = array_pad(explode("\n", substr($inhalt, 0, 512), 2), 2, $einladung ? '' : 'Spieler');
-        $name = self::name($name);
+        $name = $this->spieler['anzeigename'] ?? self::name($name);
         if ($name === null)
         {
             return self::fehler(400, 'Geben Sie einen gültigen Spielernamen mit höchstens 60 Zeichen ein.');
@@ -73,7 +79,7 @@ final readonly class SpielApi
             $jetzt = ($this->uhr)();
             $partie = Partie::neu($auswahl, $jetzt, $this->zufall);
             $token = SpielRepository::uuid();
-            $this->partien->erstelle($partie, [$token], $jetzt);
+            $this->partien->erstelle($partie, [[$token, $this->spieler['kennung'] ?? '']], $jetzt);
             return [201, (new Spielansicht($partie, 0))->zustand($token, $jetzt)];
         });
     }
@@ -81,7 +87,7 @@ final readonly class SpielApi
     /** Legt eine gemeinsame Partie und beide Sitzungen in der Beitrittstransaktion an. */
     private function beitreten(string $id, string $token, string $inhalt): array
     {
-        $name = self::name(substr($inhalt, 0, 512));
+        $name = $this->spieler['anzeigename'] ?? self::name(substr($inhalt, 0, 512));
         if ($name === null)
         {
             return self::fehler(400, 'Geben Sie zuerst einen gültigen Spielernamen ein.');
@@ -96,7 +102,11 @@ final readonly class SpielApi
             $jetzt = ($this->uhr)();
             $partie = Partie::neu([$einladung['stufe'], $einladung['name'], $name], $jetzt, $this->zufall);
             $gast = SpielRepository::uuid();
-            $this->partien->erstelle($partie, [$einladung['token'], $gast], $jetzt);
+            $teilnahmen = [
+                [$einladung['token'], $einladung['kennung']],
+                [$gast, $this->spieler['kennung'] ?? ''],
+            ];
+            $this->partien->erstelle($partie, $teilnahmen, $jetzt);
             return [201, (new Spielansicht($partie, 1))->zustand($gast, $jetzt)];
         });
     }

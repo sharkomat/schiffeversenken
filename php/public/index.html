@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Schiffeversenken</title>
-    <link rel="stylesheet" href="./style.css">
-    <script type="module" src="./game.js"></script>
+    <link rel="stylesheet" href="./style.css?v=5">
+    <script type="module" src="./game.js?v=portal8"></script>
 </head>
 <body>
 <main class="game">
@@ -19,9 +19,8 @@
     <div id="start-screen" class="start-layout">
         <section class="start-panel" aria-labelledby="start-heading">
             <h2 id="start-heading" tabindex="-1">Neue Partie</h2>
-            <form id="start-form">
-                <label for="player-name">Spielername</label>
-                <input id="player-name" name="player" type="text" maxlength="60" autocomplete="nickname" required>
+            <form id="start-form" data-nachweis="">
+                <!-- lokaler-spielername -->
                 <label for="difficulty">Schwierigkeit</label>
                 <select id="difficulty" name="difficulty">
                     <option value="SEHR_LEICHT">Sehr leicht</option>
@@ -30,6 +29,7 @@
                     <option value="SCHWER">Schwer</option>
                 </select>
                 <div class="start-actions">
+                    <button type="button" class="play" id="fortsetzen" hidden>Letzte Partie fortsetzen</button>
                     <button type="submit" class="play" id="start">Gegen Computer spielen</button>
                     <button type="submit" class="setup-button" id="create-request">Spielanfrage erstellen</button>
                 </div>
@@ -86,8 +86,9 @@
     </section>
     <div id="game-screen" class="game-layout" hidden>
         <section class="turn-panel" aria-label="Zugstatus">
-            <h2 id="status" role="status">Du bist drain</h2>
+            <h2 id="status" role="status">Du bist dran</h2>
             <p id="shot-timer" class="countdown" hidden></p>
+            <p id="inaktivitaet" role="status" hidden></p>
             <button type="button" id="resume" class="resume" hidden>Computerzug fortsetzen</button>
         </section>
         <div class="battle-boards">
@@ -109,6 +110,10 @@
                         <dl class="counts">
                             <div><dt>Abgegebene Schüsse</dt><dd id="opponent-shots">0</dd></div>
                             <div><dt>Treffer</dt><dd id="opponent-hits">0</dd></div>
+                            <div hidden>
+                                <dt>Verpasste Schüsse</dt>
+                                <dd id="opponent-missed-shots">0</dd>
+                            </div>
                         </dl>
                         <p id="unknown">5 unbekannte Schiffe</p>
                         <ul id="sunk" class="fleet-list" aria-label="Versenkte Schiffe"></ul>
@@ -118,6 +123,10 @@
                         <dl class="counts">
                             <div><dt>Abgegebene Schüsse</dt><dd id="shots">0</dd></div>
                             <div><dt>Treffer</dt><dd id="hits">0</dd></div>
+                            <div hidden>
+                                <dt>Verpasste Schüsse</dt>
+                                <dd id="missed-shots">0</dd>
+                            </div>
                         </dl>
                         <ul id="own-fleet" class="fleet-list"></ul>
                     </section>
@@ -133,6 +142,7 @@
 <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-heading">
     <div class="result-summary">
         <h2 id="result-heading" class="result-heading"></h2>
+        <p id="result-note" class="result-points" hidden></p>
         <p id="result-points" class="result-points" aria-live="polite"></p>
     </div>
     <ul id="result-fleet" class="result-fleet" aria-label="Wiederholung der Schlacht"></ul>

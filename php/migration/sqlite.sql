@@ -21,6 +21,15 @@ CREATE TABLE IF NOT EXISTS einladungen (
 );
 CREATE INDEX IF NOT EXISTS einladungen_erstellt ON einladungen (erstellt_am);
 
+CREATE TABLE IF NOT EXISTS kontobestwerte (
+    reihenfolge INTEGER PRIMARY KEY AUTOINCREMENT,
+    kennung TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    stufe TEXT NOT NULL,
+    punkte INTEGER NOT NULL,
+    datum TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS bestenliste (
     reihenfolge INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT COLLATE BINARY NOT NULL UNIQUE,

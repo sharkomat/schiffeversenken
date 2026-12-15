@@ -6,7 +6,12 @@ Der Spieler tritt gegen den Computer oder gegen einen anderen Menschen an. Beide
 
 ### Partie starten
 
-Für alle drei Startwege trägt der Spieler zuerst seinen Namen ein. Beim direkten Spiel gegen den Computer und beim Erstellen einer Spielanfrage wählt der Spieler die Schwierigkeitsstufe. **Mittel** ist voreingestellt. Die Stufe bestimmt die Wassermarkierungen im Zielraster und die Zielwahl des Computers.
+Im App-Portal übernimmt das Spiel den Anzeigenamen des angemeldeten Kontos. Nur lokal gibst du den Namen selbst ein.
+Mit **„Letzte Partie fortsetzen“** öffnest du die zuletzt aktive offene Computerpartie deines Kontos.
+Nach sieben Tagen ohne Aktivität verfällt sie. Mehrspielerpartien und beendete Spiele lassen sich
+nicht fortsetzen, auch wenn der Abspann noch läuft.
+
+Beim direkten Spiel gegen den Computer und beim Erstellen einer Spielanfrage wählt der Spieler die Schwierigkeitsstufe. **Leicht** ist voreingestellt. Die Stufe bestimmt die Wassermarkierungen im Zielraster und die Zielwahl des Computers.
 
 - **Gegen den Computer spielen** – Die Platzierungsphase beginnt sofort.
 - **Eine Spielanfrage erstellen** – Die Anfrage erscheint mit Spielername und gewählter Stufe auf der Startseite. Der Ersteller wartet dort auf einen Gegner. Nimmt niemand die Anfrage an, verschwindet sie spätestens **drei Minuten nach dem Erstellen**.
@@ -28,9 +33,9 @@ Im Mehrspielerspiel können beide Spieler nach dem Platzieren aller fünf Schiff
 
 ## Schüsse und Treffer
 
-Ein Zug beginnt, wenn eine Seite an der Reihe ist. Im Mehrspielerspiel hat der jeweils aktive Spieler **12 Sekunden**, um im gegnerischen Zielraster eine Koordinate wie `D4` auszuwählen. Ein Countdown zeigt die verbleibende Zeit. Ein Klick außerhalb des Spielfelds löst keinen Schuss aus und der Countdown läuft weiter. Verstreichen die 12 Sekunden ohne gültigen Schuss, wechselt der Zug automatisch zum Gegner. Der Computer wartet vor jedem Schuss **anderthalb Sekunden**.
+Ein Zug beginnt, wenn eine Seite an der Reihe ist. Im Mehrspielerspiel hat der jeweils aktive Spieler **12 Sekunden**, um im gegnerischen Zielraster eine Koordinate wie `D4` auszuwählen. Ein Countdown zeigt die verbleibende Zeit. Ein Klick außerhalb des Spielfelds löst keinen Schuss aus und der Countdown läuft weiter. Verstreichen die 12 Sekunden ohne gültigen Schuss, wechselt der Zug automatisch zum Gegner. Der Computer wartet vor jedem Schuss **1,1 Sekunden**.
 
-Nach jedem gültigen Schuss wird das Ergebnis direkt auf dem betreffenden Raster markiert, soweit die Schwierigkeitsstufe es sichtbar macht. Ein sichtbarer gegnerischer Schuss erhält zusätzlich einen pulsierenden Feldrahmen im eigenen Raster. Bei Wasser wechselt der Zug unmittelbar zum Gegner. Nach einem Treffer, auch auf einem bereits getroffenen Feld, bleibt dieselbe Seite am Zug. Ein Mensch kann sofort erneut schießen. Für den Computer beginnt die Wartezeit von anderthalb Sekunden sofort nach dem Zugwechsel oder seinem Treffer. Beim Versenken des letzten gegnerischen Schiffs zeigt der Zugstatus das Ergebnis der Partie.
+Nach jedem gültigen Schuss wird das Ergebnis direkt auf dem betreffenden Raster markiert, soweit die Schwierigkeitsstufe es sichtbar macht. Ein sichtbarer gegnerischer Schuss erhält zusätzlich einen pulsierenden Feldrahmen im eigenen Raster. Bei Wasser wechselt der Zug unmittelbar zum Gegner. Nach einem Treffer, auch auf einem bereits getroffenen Feld, bleibt dieselbe Seite am Zug. Ein Mensch kann sofort erneut schießen. Für den Computer beginnt die Wartezeit von 1,1 Sekunden sofort nach dem Zugwechsel oder seinem Treffer. Beim Versenken des letzten gegnerischen Schiffs zeigt der Zugstatus das Ergebnis der Partie.
 
 Für die normale Zielsuche verwendet der Computer seine bisherigen Schussmeldungen. Solange Treffer an noch schwimmenden Schiffen offen sind, verfolgt er diese Treffer. Erst bei der freien Suche kann das Spiel ein zufälliges Wasserfeld wählen, das der Computer noch nie beschossen oder inzwischen vergessen hat. Gibt es kein solches Feld, verwendet er seine normale Zielwahl. Ein auf diese Weise gewählter Wasserschuss beendet den Zug und geht wie jeder andere Wasserschuss ins Gedächtnis ein.
 
@@ -101,9 +106,24 @@ Er bewertet mögliche Schiffslagen anhand der bisherigen Treffer, Versenkungen, 
 
 Sobald ein Spieler das letzte gegnerische Schiff versenkt, endet die Partie und er gewinnt. Die Partie kann auch schon mit Ablauf der Platzierungszeit enden, wenn mindestens eine Flotte leer ist.
 
+### Inaktivität im Mehrspielermodus
+
+Läuft die Zugzeit ohne gültigen Schuss ab, verpasst du einen Zug. Jeder gültige Schuss setzt deine Serie
+zurück, auch ein Wasserschuss. Nach fünf verpassten eigenen Zügen in Folge endet die Partie.
+
+- Hat dein Gegner seine letzten beiden Züge ebenfalls verpasst, endet die Partie ohne Sieger, Punkte oder
+  Bestenlisteneintrag.
+- Andernfalls gewinnt dein Gegner. Beide Spieler erhalten jeweils **60 Punkte pro vollständig versenktem
+  gegnerischen Schiff**. Es gibt keinen Siegbonus und keinen Schwierigkeitsfaktor.
+
 ### Punktewertung und Bestenliste
 
-Nach Spielende erhalten beide Seiten eine Punktewertung. Wer keinen Schuss abgegeben hat, erhält unabhängig vom Spielausgang 0 Punkte. Andernfalls werden folgende Rohpunkte vergeben:
+In jeder gewerteten Mehrspielerpartie werden dir **10 Punkte pro verpasstem Schuss** vom gerundeten Ergebnis
+abgezogen. Das gilt auch bei einem Sieg durch Inaktivität für beide Spieler. Die Punktzahl darf negativ sein.
+Wer beispielsweise kein Schiff versenkt und fünf Züge in Folge verpasst, erhält bei einer Niederlage
+durch Inaktivität **−50 Punkte**. Bei einem Abbruch wegen beidseitiger Inaktivität entfällt die Wertung.
+
+Bei regulärem Spielende erhältst du ohne abgegebenen Schuss vor dem Abzug 0 Punkte. Andernfalls werden folgende Rohpunkte vergeben:
 
 - **Sieg:** 180 Punkte; bei Niederlage oder Unentschieden 0 Punkte.
 - **Gegnerische Flotte:** bis zu 300 Punkte, gleichmäßig auf die tatsächlich platzierten Schiffe verteilt. Ein versenktes Schiff bringt seinen vollen Anteil. Für ein noch schwimmendes Schiff zählen getroffene Felder anteilig bis zu 75 % seines Anteils.
@@ -112,7 +132,7 @@ Nach Spielende erhalten beide Seiten eine Punktewertung. Wer keinen Schuss abgeg
 
 Die Summe wird mit dem Faktor der Schwierigkeitsstufe multipliziert: **70 %** bei sehr leicht, **80 %** bei leicht, **90 %** bei mittel und **100 %** bei schwer. Erst das Ergebnis wird auf ganze Punkte gerundet. Bei einer leeren gegnerischen Flotte werden dafür keine Punkte vergeben.
 
-Der Abspann zeigt die Punkte beider Seiten, auch die des Computers. Die Bestenliste auf der Startseite enthält nur Ergebnisse menschlicher Spieler, nach Punkten absteigend. Sie wird im Arbeitsspeicher gehalten und beim Neustart des Servers geleert.
+Der Abspann zeigt die Punkte beider Seiten, auch die des Computers. Die Bestenliste auf der Startseite enthält nur Ergebnisse menschlicher Spieler, nach Punkten absteigend. Die Datenbank speichert den Bestwert im Portal pro Kontokennung und lokal pro Spielername. Eine Änderung des Anzeigenamens im Portal erzeugt keinen zweiten Ranglisteneintrag.
 
 Nach einer Niederlage zeigt das Zielraster alle übrigen gegnerischen Schiffe mit ihren SVG-Grafiken an ihrer tatsächlichen Position und Ausrichtung.
 
