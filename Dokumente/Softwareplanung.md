@@ -1,6 +1,6 @@
 # Schiffeversenken – Softwareplanung
 
-Schiffeversenken läuft lokal im Browser mit einem PHP-8.4-Spielserver. Die folgenden Stufen beschreiben den abgeglichenen Umsetzungsstand von Einzelspiel, Mehrspieler und Bestenliste. Die noch offenen Punkte der Planung stehen am Ende.
+Schiffeversenken läuft lokal und im [App-Portal](https://www.kjunker.de/Apps/?action=app&ordner=schiffeversenken). Die folgenden Stufen beschreiben den abgeglichenen Umsetzungsstand von Einzelspiel, Mehrspieler und Bestenliste. Die noch offenen Punkte der Planung stehen am Ende.
 
 ## Grundlagen
 
@@ -11,6 +11,8 @@ Schiffeversenken läuft lokal im Browser mit einem PHP-8.4-Spielserver. Die folg
 
 ## Lokal starten und testen
 
+Vor dem Start die [Hinweise zu Norton](../AGENTS.md) beachten. PHP- und HTTP-Tests sind derzeit ausgesetzt.
+
 1. PHP 8.4 mit PDO und `pdo_sqlite` für die lokale Ausführung oder `pdo_mysql` für MariaDB verwenden. Die Datenbank in der privaten Konfiguration ausdrücklich auswählen.
 2. Im Projektordner `php php/datenbank.php migrieren` und `php php/paket.php` ausführen. Die PowerShell-Befehle für die private Konfiguration stehen in der [README](../README.md#lokal-starten).
 3. Mit `php -S 127.0.0.1:8080 -t target/php-site php/router.php` starten. Alternativ die IntelliJ-Konfiguration **Schiffeversenken PHP** verwenden, wenn das Webpaket und die lokale Konfiguration wie beschrieben eingerichtet sind. Das Spiel ist unter [localhost:8080](http://127.0.0.1:8080/) erreichbar.
@@ -18,6 +20,7 @@ Schiffeversenken läuft lokal im Browser mit einem PHP-8.4-Spielserver. Die folg
 | Testbefehl | Prüft |
 | --- | --- |
 | `php tests/php/spielregeln.php` | PHP-Regeln für Platzierung, Beschuss, Fristen, Gedächtnis, Computerziele und Punkte |
+| `php tests/php/partiezugang.php` | Bindung der Spielseite an die laufende Partie |
 | `node --test tests/php/mehrprozess.test.cjs` | PHP-API über mehrere Prozesse, parallele Beitritte und Schüsse, Wiederanlauf, Unterpfad sowie Rangliste |
 | `node --test "tests/js/*.test.cjs"` | Browserlogik für Spielstart und Abspann |
 
@@ -101,7 +104,7 @@ Der PHP-Server speichert offene Anfragen in der Datenbank. Die Startseite bietet
 
 ## Stufe 9 · Bestenliste dauerhaft speichern und laden
 
-Der PHP-Server speichert Partien, Sitzungstokens, Einladungen und Bestenliste in der konfigurierten Datenbank. Für das IONOS-Hosting ist MariaDB vorgesehen. Lokal ist SQLite möglich. Beide Wege haben ein [Migrationsschema](../php/migration/).
+Der PHP-Server speichert Partien, Sitzungstokens, Einladungen und Bestenliste in der konfigurierten Datenbank. Das IONOS-Hosting verwendet MariaDB. Lokal ist SQLite möglich. Beide Wege haben ein [Migrationsschema](../php/migration/).
 
 Eine beendete Partie wird außer bei beidseitigem Inaktivitätsabbruch innerhalb derselben Datenbanktransaktion einmalig für ihre menschlichen Spieler gewertet. Ein Ranglisteneintrag speichert den Namen, die Schwierigkeitsstufe, den Bestwert und das Datum. Der Browser lädt die Rangliste über die Spiel-API. Partien laufen nach sieben Tagen ohne Aktivität oder sieben Tage nach Spielende ab. `php php/datenbank.php bereinigen` entfernt diese Partien und abgelaufene Einladungen. Die Bestwerte bleiben gespeichert.
 
@@ -117,6 +120,6 @@ Für Zeitüberschreitungen gelten die [Inaktivitätsregeln](Spielverlauf.md#inak
 ## Offene Entscheidungen und Prüfungen
 
 - Entscheiden, ob die geplante aufklappbare Top 30 mit eingeblendetem Platz 1 und Nation die aktuelle Ranglistentabelle ersetzen soll.
-- Die [Zugriffsprüfung](../README.md#betrieb-im-app-portal) nach dem Update online prüfen.
+- Die [Zugriffsprüfung](../README.md#betrieb-im-app-portal) während einer laufenden Partie online prüfen.
   Nach Entzug der Freigabe soll eine laufende Partie zu Ende gespielt werden können.
   Ein erneuter Start muss gesperrt sein.

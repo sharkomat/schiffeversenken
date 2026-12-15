@@ -1,4 +1,7 @@
-# Klassendiagramm
+# Klassendiagramm der früheren Java-Fassung
+
+Dieses Diagramm dokumentiert die Java-Referenz. Die aktuelle PHP-Struktur und die Portalprüfung
+sind in der [README](../../README.md) und der [Softwareplanung](../Softwareplanung.md) beschrieben.
 
 Das Diagramm zeigt die wichtigsten Verbindungen zwischen den Klassen. Pfeile zeigen von der verwendenden Klasse auf die verwendete Klasse. Attribute, Konstruktoren, innere Klassen und automatisch erzeugte Record-Methoden sind ausgelassen; aufgeführt sind ausdrücklich deklarierte öffentliche Methoden.
 

@@ -4,6 +4,9 @@ Der Spielserver läuft mit PHP 8.4 (64 Bit) und PDO. Für MariaDB 11.8 wird `pdo
 
 ## Lokal starten
 
+Auf Kais Rechner sind automatisierte PHP- und HTTP-Tests nach Norton-Meldungen ausgesetzt.
+Die folgenden PHP-Testbefehle dokumentieren den regulären Ablauf nach Klärung. Siehe [AGENTS.md](AGENTS.md).
+
 Die folgenden Befehle in PowerShell im Projektverzeichnis ausführen. `php -v` und `php -m` zeigen die verwendete PHP-Version und die geladenen Erweiterungen.
 
 ```powershell
@@ -48,7 +51,8 @@ eine externe Kontosperre, ein Wechsel der Zuordnung oder die Abmeldung nur in Pi
 vollständigen Prüfung erkannt. Das Abmelden im App-Portal beendet die App-Sitzung direkt.
 Nach dem Spielende entfällt die Bindung an die Partie. Nach dem Update offene Spielseiten neu laden.
 
-Fehler beim Zugang liefern Text mit HTTP 401, 403 oder 503. Der Server übernimmt den Anzeigenamen aus dem
+Fehler beim Zugang liefern Text mit HTTP 401, 403 oder 503. Die API kündigt dafür derzeit
+noch `application/json` an. Der Server übernimmt den Anzeigenamen aus dem
 Portal. Die Angaben zum Namen im folgenden HTTP-Vertrag gelten nur für den separaten lokalen Betrieb.
 
 ## Inaktivität im Mehrspielermodus
@@ -62,9 +66,16 @@ Der Abzug erfolgt nach der Rundung und kann zu negativen Ergebnissen führen.
 Die Fristen werden bei der nächsten Spielanfrage chronologisch bis zur ersten Entscheidung ausgewertet.
 Ohne weitere Anfragen läuft kein Hintergrundprozess. Die Aufstellungsfrist bleibt unverändert.
 
+## Online-Prüfung
+
+Nach Entfernen des Testlogins zeigten Spielseite und Bestenlisten-API ohne Anmeldung „Bitte anmelden.“
+Mit entzogener Freigabe verweigerten Rahmen, Spielseite und Bestenliste den Zugriff.
+Nach der Wiederfreigabe ließ sich das Spiel über die Kachel starten. Die interne Vorlage war per
+Direktaufruf gesperrt. Offen ist der gezielte Test des Entzugs während einer bereits gebundenen Partie.
+
 ## HTTP-Vertrag
 
-Die Pfade beginnen relativ zur Anwendung mit `api/`. Spielanfragen verwenden das Sitzungstoken im Header `X-Game-Id`. Antworten sind JSON in UTF-8 mit `Cache-Control: no-store`. Aufstellungs- und Gefechtsfelder sind in [Spielansicht.php](php/app/Spielansicht.php) definiert.
+Die Pfade beginnen relativ zur Anwendung mit `api/`. Spielanfragen verwenden das Sitzungstoken im Header `X-Game-Id`. Erfolgreiche API-Antworten sind JSON in UTF-8 mit `Cache-Control: no-store`. Aufstellungs- und Gefechtsfelder sind in [Spielansicht.php](php/app/Spielansicht.php) definiert.
 
 | Methode und Pfad | Inhalt oder Ergebnis |
 | --- | --- |
@@ -97,6 +108,6 @@ Der Mehrprozess-Test prüft parallele Anfragen und Wiederanläufe mit einer geme
 
 ## Paket für den Webserver
 
-`php php/paket.php` stellt die Dateien aus `php/public/`, die verwendeten SVG- und Audiodateien sowie die Anwendungsdateien für den `server/`-Ordner in `target/php-site/` zusammen. Beim späteren Deployment den Inhalt einschließlich beider `.htaccess`-Dateien nach `/Apps/schiffeversenken/` übertragen. Apache benötigt die PHP-Ausführung und Rewrite-Regeln für `api/`. `server/.htaccess` sperrt direkte HTTP-Zugriffe auf Anwendungsdateien.
+`php php/paket.php` stellt die Dateien aus `php/public/`, die verwendeten SVG- und Audiodateien sowie die Anwendungsdateien für den `server/`-Ordner in `target/php-site/` zusammen. Beim Deployment den Inhalt einschließlich beider `.htaccess`-Dateien nach `/Apps/schiffeversenken/` übertragen. Apache benötigt die PHP-Ausführung und Rewrite-Regeln für `api/`. `server/.htaccess` sperrt direkte HTTP-Zugriffe auf Anwendungsdateien.
 
-Die Zugangsdaten der eigenen MariaDB in `/Apps/private/schiffeversenken.php` im bereits HTTP-gesperrten Verzeichnis hinterlegen. Dort `basispfad` auf `/Apps/schiffeversenken` setzen. Der bestehende Apache-Zugangsschutz von `/Apps/` gilt für den Online-Zwischenstand. Migration, Tests, lokale Datenbanken und Zugangsdaten liegen außerhalb des Webpakets.
+Die Zugangsdaten der eigenen MariaDB in `/Apps/private/schiffeversenken.php` im bereits HTTP-gesperrten Verzeichnis hinterlegen. Dort `basispfad` auf `/Apps/schiffeversenken` setzen. Der Apache-Testlogin unter `/Apps/` wurde entfernt. Die Sperre von `server/` bleibt bestehen. Migration, Tests, lokale Datenbanken und Zugangsdaten liegen außerhalb des Webpakets.

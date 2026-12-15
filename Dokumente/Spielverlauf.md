@@ -51,12 +51,16 @@ Die Protokolltafel zeigt links den Gegner und rechts den Spieler. In beiden Bere
 - **Abgegebene Schüsse** zählt alle gültigen Schüsse der jeweiligen Seite, einschließlich Wasserschüssen und Wiederholungen.
 - **Treffer** zählt jedes erstmals getroffene Schiffsfeld der anderen Seite einmal. Der Treffer, der ein Schiff versenkt, zählt mit.
 
+- **Verpasste Schüsse** zählt im Mehrspielermodus alle abgelaufenen Züge ohne gültigen Schuss.
+  Diese Summe bleibt auch nach dem nächsten Schuss erhalten.
+
 Die Zähler erscheinen ohne Koordinaten. Erst beim Versenken erfährt der schießende Spieler den Typ des getroffenen Schiffs. Das versenkte Schiff erscheint mit seinem **Typ**, seiner **Länge in Feldern** und dem Status **Versenkt** auf der Tafel. Der Eintrag bleibt in allen Schwierigkeitsstufen bis zum Ende der Partie sichtbar. Die Anzahl der verbleibenden unbekannten gegnerischen Schiffe bezieht sich auf die tatsächlich platzierte Flotte.
 
 | Gegnerische Flotte | Eigene Flotte |
 | --- | --- |
 | Abgegebene Schüsse **7** | Abgegebene Schüsse **8** |
 | Treffer **2** | Treffer **3** |
+| Verpasste Schüsse **1** | Verpasste Schüsse **0** |
 
 Unter dem Zielraster zeigt das **eigene Raster** die Schiffspositionen. Die Sichtbarkeitsregel für gegnerische Schüsse gilt auf allen Stufen gleich.
 
@@ -132,7 +136,7 @@ Bei regulärem Spielende erhältst du ohne abgegebenen Schuss vor dem Abzug 0 Pu
 
 Die Summe wird mit dem Faktor der Schwierigkeitsstufe multipliziert: **70 %** bei sehr leicht, **80 %** bei leicht, **90 %** bei mittel und **100 %** bei schwer. Erst das Ergebnis wird auf ganze Punkte gerundet. Bei einer leeren gegnerischen Flotte werden dafür keine Punkte vergeben.
 
-Der Abspann zeigt die Punkte beider Seiten, auch die des Computers. Die Bestenliste auf der Startseite enthält nur Ergebnisse menschlicher Spieler, nach Punkten absteigend. Die Datenbank speichert den Bestwert im Portal pro Kontokennung und lokal pro Spielername. Eine Änderung des Anzeigenamens im Portal erzeugt keinen zweiten Ranglisteneintrag.
+Bei gewerteten Partien zeigt der Abspann die Punkte beider Seiten, auch die des Computers. Die Bestenliste auf der Startseite enthält nur Ergebnisse menschlicher Spieler, nach Punkten absteigend. Die Datenbank speichert den Bestwert im Portal pro Kontokennung und lokal pro Spielername. Eine Änderung des Anzeigenamens im Portal erzeugt keinen zweiten Ranglisteneintrag.
 
 Nach einer Niederlage zeigt das Zielraster alle übrigen gegnerischen Schiffe mit ihren SVG-Grafiken an ihrer tatsächlichen Position und Ausrichtung.
 
